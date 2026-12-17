@@ -152,26 +152,34 @@
   @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .lob-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:20px}
 
-  /* ВСТУПЛЕНИЕ (U-02) */
-  #s-intro{flex-direction:column;align-items:center;justify-content:center;text-align:center;
-           padding:166px 160px 50px}
+  /* ВСТУПЛЕНИЕ (U-02): две колонки — гравюра на половину экрана слева,
+     текст+кнопка сбоку. Картинка заметна издалека (~850px высотой). */
+  #s-intro{flex-direction:row;align-items:stretch;justify-content:flex-start;text-align:left;
+           padding:166px 44px 40px;gap:52px}
+  .introartbox{flex:0 0 900px;min-width:0;position:relative;overflow:hidden;isolation:isolate;
+    padding:14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
+    box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4)}
+  /* multiply: светлый пергамент гравюры сливается с подложкой, contain не режет фигур */
+  #s-intro .introart{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.97}
+  .introcol{flex:1;min-width:0;display:flex;flex-direction:column}
+  /* при fscale=1.6 текст может не влезть — прокручивается ТОЛЬКО тело,
+     кнопка «Продолжить» закреплена под ним и видна всегда */
+  .introbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  .introinner{margin:auto 0;display:flex;flex-direction:column}
   #s-intro .kick{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:#8a7a60;margin-bottom:26px}
-  #s-intro h2{font-size:64px;font-weight:500;letter-spacing:.14em;margin-bottom:36px}
-  #s-intro .rule{width:280px;height:1px;margin:0 0 36px;
+  #s-intro h2{font-size:64px;font-weight:500;letter-spacing:.14em;margin-bottom:30px}
+  #s-intro .rule{width:280px;height:1px;margin:0 0 30px;
     background:linear-gradient(90deg,transparent,rgba(179,58,43,.75),transparent)}
-  #s-intro p{font-size:30px;line-height:1.55;color:#d8c9a8;max-width:1400px}
-  #s-intro .hint{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#6d6047;margin-top:34px}
-  #s-intro .btn{margin-top:40px}
-  /* иллюстрация вступления: текст/кнопка в приоритете — при нехватке высоты
-     (fscale=1.6) flex-shrink сжимает ТОЛЬКО картинку, contain не режет её */
-  #s-intro>*{flex:0 0 auto}
-  #s-intro .introart{flex:0 1 auto;min-height:0;width:220px;height:220px;
-    object-fit:contain;margin-bottom:20px;
-    border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  #s-intro p{font-size:30px;line-height:1.55;color:#d8c9a8}
+  #s-intro .hint{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#6d6047;margin-top:28px}
+  #s-intro .btn{margin-top:26px;flex:0 0 auto;align-self:flex-start}
 
-  /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06) */
+  /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06).
+     Название сцены и подводка переехали сюда из бывшей карточки .chp:
+     вторая строка мельче вопроса, третья (подводка) ещё мельче. */
   #s-game{padding:172px 54px 32px;flex-direction:column;gap:18px}
-  .qband{flex:0 0 auto;position:relative;padding:16px 44px 20px;
+  .qband{flex:0 0 auto;position:relative;padding:14px 44px 16px;
          border:1px solid rgba(200,155,74,.55);
          background:linear-gradient(100deg,rgba(200,155,74,.17),rgba(200,155,74,.05) 55%,rgba(179,58,43,.09));
          box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.12)}
@@ -182,37 +190,31 @@
   .qband h3{font-size:calc(58px*var(--fscale,1));font-weight:600;letter-spacing:.015em;
          color:#f7eed8;margin-top:6px;line-height:1.14;
          text-shadow:0 2px 30px rgba(200,155,74,.35)}
+  .qband .qscene{margin-top:8px;font-size:calc(24px*var(--fscale,1));line-height:1.2;
+         font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c89b4a}
+  .qband .qlead{margin-top:6px;font-size:clamp(17px,calc(18px*var(--fscale,1)),20px);
+         line-height:1.4;color:#bfae8d}
   .gamerow{flex:1;display:flex;gap:40px;min-height:0}
-  .chp{flex:0 0 620px;display:flex;flex-direction:column;
+  /* АРТ-ПАНЕЛЬ: бывшая пергаментная карточка убрана как контейнер — вся левая
+     область отдана гравюре от низа qband до низа экрана. Пергаментная подложка
+     + multiply сохраняют стиль; contain не режет фигур, картинка заметна издалека. */
+  .artpane{flex:0 0 680px;min-width:0;position:relative;overflow:hidden;isolation:isolate;
+       padding:14px;display:flex;align-items:center;justify-content:center;
        background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
-       box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4);
-       padding:26px 38px 32px;color:#241a12;position:relative;overflow:hidden}
-  .chp::before{content:"";position:absolute;inset:11px;border:1px solid rgba(90,62,32,.24);pointer-events:none;border-radius:2px}
-  .chp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
-           position:relative;z-index:2}
-  .chp-top .rnd{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(90,62,32,.7)}
-  .chp-top .yr{font-size:15px;letter-spacing:.2em;color:rgba(90,62,32,.72)}
-  .chp .art{flex:1 1 auto;min-height:120px;position:relative;display:flex;align-items:center;
-            justify-content:center;padding:18px 0 6px}
-  .chp .art .niche{position:absolute;left:16%;right:16%;top:6px;bottom:0;border:1px solid rgba(90,62,32,.22);
-    border-bottom:none;border-radius:190px 190px 0 0;
-    background:radial-gradient(120% 100% at 50% 100%,rgba(179,58,43,.1),transparent 72%)}
-  .chp .art svg{position:relative;width:230px;height:230px;stroke:#3b2a1c;fill:none;stroke-width:2.4;
-    stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-  .chp .art #cArt{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
-  /* webp-гравюра: contain — композиция двухчастная (фигуры у левого/правого края),
-     cover резал бы монаха и печать; квадрат вписывается в нишу целиком (≤340px).
-     multiply: светлый пергамент арта сливается с пергаментом карточки .chp */
-  .chp .art img{position:relative;height:100%;max-height:340px;aspect-ratio:1/1;
-    min-height:96px;max-width:100%;width:auto;
-    object-fit:contain;opacity:.96;mix-blend-mode:multiply;border-radius:2px}
-  /* SVG-fallback прежнего размера */
-  .chp .art img[src$=".svg"]{height:250px;width:250px;aspect-ratio:auto;
-    min-height:0;max-height:none;opacity:.92;mix-blend-mode:normal}
-  .chp .who{padding-top:14px;border-top:1px solid rgba(90,62,32,.28);text-align:center}
-  .chp .who b{display:block;font-size:calc(23px*var(--fscale,1));letter-spacing:.12em;text-transform:uppercase;
-             color:#6b4a26;font-weight:700}
-  .chp .quote{margin-top:12px;font-size:calc(19px*var(--fscale,1));line-height:1.42;color:#3a2c1c;text-align:center}
+       box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4)}
+  .artpane #cArt{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+  .artpane #cArt img{width:100%;height:100%;object-fit:contain;opacity:.96;mix-blend-mode:multiply}
+  /* SVG-fallback: линейная гравюра на прозрачном фоне — без multiply, крупно */
+  .artpane #cArt img[src$=".svg"]{width:82%;height:82%;mix-blend-mode:normal;opacity:.92}
+  /* inline ART-иконка (последнее звено цепочки) — тоже крупная */
+  .artpane #cArt svg{width:70%;height:70%;stroke:#3b2a1c;fill:none;stroke-width:2.4;
+       stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  /* метаданные сцены — компактная полупрозрачная плашка ПОВЕРХ картинки сверху */
+  .artmeta{position:absolute;top:14px;left:14px;right:14px;z-index:2;display:flex;
+       justify-content:space-between;align-items:baseline;gap:16px;padding:9px 18px;
+       background:rgba(24,16,9,.78);border:1px solid rgba(200,155,74,.35);border-radius:2px}
+  .artmeta .rnd{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#c89b4a}
+  .artmeta .yr{font-size:15px;letter-spacing:.16em;color:#d8c9a8}
 
   .col{flex:1;display:flex;flex-direction:column;min-width:0}
   .opts{display:flex;flex-direction:column;gap:14px;justify-content:center;flex:1;min-height:0}
@@ -288,27 +290,34 @@
   .concard .cbar{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(90,62,32,.15)}
   .concard .cbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#8a6a2e}
 
-  /* ФИНАЛ */
-  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:154px 100px 30px;text-align:center}
+  /* ФИНАЛ: две колонки — гравюра финала на половину экрана слева, справа
+     kick/заголовок/cause/текст/эпилог/хроника; кнопка закреплена и видна всегда.
+     При kind=null (досрочный выход) арт-бокс скрыт — текстовая колонка на всю ширину. */
+  #s-final{flex-direction:row;align-items:stretch;justify-content:flex-start;padding:154px 44px 30px;gap:52px;text-align:left}
+  .finalartbox{flex:0 0 900px;min-width:0;position:relative;overflow:hidden;isolation:isolate;
+    padding:14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
+    box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4)}
+  #s-final .finalart{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.97}
+  .finalcol{flex:1;min-width:0;display:flex;flex-direction:column}
+  /* тело финала прокручивается при fscale=1.6, кнопка «Сыграть снова» — снаружи */
+  .finalbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  .finalinner{margin:auto 0;display:flex;flex-direction:column}
   #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:14px}
   #s-final h2{font-size:54px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:10px}
   #s-final .cause{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#a8946f;margin-bottom:14px}
-  #s-final .txt{font-size:23px;line-height:1.5;color:#c9b99b;max-width:1240px;margin-bottom:18px}
-  /* арт финала по kind; при переполнении экрана сжимается первым, кнопка не вытесняется */
-  #s-final>*{flex:0 0 auto}
-  #s-final .finalart{flex:0 1 auto;min-height:0;width:220px;height:220px;
-    object-fit:contain;margin-bottom:16px;border-radius:4px;
-    box-shadow:0 18px 50px rgba(0,0,0,.55)}
-  .epi{width:100%;max-width:1240px;text-align:left;margin-bottom:14px}
+  #s-final .txt{font-size:23px;line-height:1.5;color:#c9b99b;margin-bottom:18px}
+  .epi{width:100%;text-align:left;margin-bottom:14px}
   .epi h4{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;margin-bottom:10px;font-weight:400}
   .epi div{font-size:19px;line-height:1.45;color:#d8c9a8;padding-left:22px;position:relative;margin-bottom:6px}
   .epi div::before{content:"—";position:absolute;left:0;color:#c89b4a}
-  .chron{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 36px;text-align:left;width:100%;
-         max-width:1460px;border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
-         padding:14px 0;margin-bottom:18px;max-height:210px;overflow:hidden}
+  /* хроника компактная: одна колонка в боковой панели, своя прокрутка */
+  .chron{display:grid;grid-template-columns:1fr;gap:5px;text-align:left;width:100%;
+         border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
+         padding:14px 0;margin-bottom:18px;max-height:230px;overflow-y:auto}
   .chron div{font-size:14px;line-height:1.4;color:#a8946f;padding-left:16px;position:relative}
   .chron div::before{content:"·";position:absolute;left:2px;color:#b33a2b}
-  #s-final .foot{display:flex;gap:26px;align-items:center}
+  #s-final .foot{display:flex;gap:26px;align-items:center;margin-top:18px;flex:0 0 auto}
 
   .endbtn{padding:12px 18px;background:none;border:1px solid rgba(233,220,192,.22);color:#a8946f;
           font-family:inherit;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
@@ -518,16 +527,24 @@
     </div>
   </section>
 
-  <!-- ВСТУПЛЕНИЕ (U-02) -->
+  <!-- ВСТУПЛЕНИЕ (U-02): гравюра на половину экрана слева, текст сбоку -->
   <section class="screen" id="s-intro">
-    <img class="introart" id="introArt" src="assets/projector/art/intro.webp" alt=""
-         onerror="this.style.display='none'">
-    <div class="kick">Вступление · совет при престоле</div>
-    <h2>Десять решений</h2>
-    <div class="rule"></div>
-    <p id="introP"></p>
-    <div class="hint">Десять решений · два акта · голосуйте с телефона · ведущий продолжает</div>
-    <button class="btn" id="bIntro">Продолжить</button>
+    <div class="introartbox" id="introArtBox">
+      <img class="introart" id="introArt" src="assets/projector/art/intro.webp" alt=""
+           onerror="this.style.display='none'">
+    </div>
+    <div class="introcol">
+      <div class="introbody">
+        <div class="introinner">
+          <div class="kick">Вступление · совет при престоле</div>
+          <h2>Десять решений</h2>
+          <div class="rule"></div>
+          <p id="introP"></p>
+          <div class="hint">Десять решений · два акта · голосуйте с телефона · ведущий продолжает</div>
+        </div>
+      </div>
+      <button class="btn" id="bIntro">Продолжить</button>
+    </div>
   </section>
 
   <!-- ИГРА -->
@@ -535,16 +552,16 @@
     <div class="qband">
       <div class="qk"><span>Решение совета</span><span id="qAct">Акт I · Сцена 1/5</span></div>
       <h3 id="qTitle"></h3>
+      <div class="qscene" id="cName">Пустые торги</div>
+      <div class="qlead" id="cText"></div>
     </div>
     <div class="gamerow">
-      <div class="chp" id="chp">
-        <div class="chp-top">
+      <div class="artpane" id="artPane">
+        <div id="cArt"></div>
+        <div class="artmeta">
           <span class="rnd" id="cRound">Раунд 1</span>
           <span class="yr" id="cSceneNo">Сцена 1/10 · Акт I</span>
         </div>
-        <div class="art"><div class="niche"></div><div id="cArt"></div></div>
-        <div class="who"><b id="cName">Пустые торги</b></div>
-        <div class="quote" id="cText"></div>
       </div>
       <div class="col">
         <div class="opts" id="opts"></div>
@@ -557,17 +574,25 @@
     </div>
   </section>
 
-  <!-- ФИНАЛ -->
+  <!-- ФИНАЛ: гравюра на половину экрана слева, итог сбоку; без арта — на всю ширину -->
   <section class="screen" id="s-final">
-    <img class="finalart" id="fArt" alt="" style="display:none" onerror="this.style.display='none'">
-    <div class="kick" id="fKick">Итог правления</div>
-    <h2 id="fTitle">Выход из Смуты</h2>
-    <div class="cause" id="fCause"></div>
-    <div class="txt" id="fText"></div>
-    <div class="epi" id="fEpi"><h4>Что к этому привело</h4><div id="fEpiList"></div></div>
-    <div class="chron" id="fChron"></div>
-    <div class="foot">
-      <button class="btn" id="bAgain">Сыграть снова</button>
+    <div class="finalartbox" id="fArtBox" style="display:none">
+      <img class="finalart" id="fArt" alt="" onerror="this.style.display='none'">
+    </div>
+    <div class="finalcol">
+      <div class="finalbody">
+        <div class="finalinner">
+          <div class="kick" id="fKick">Итог правления</div>
+          <h2 id="fTitle">Выход из Смуты</h2>
+          <div class="cause" id="fCause"></div>
+          <div class="txt" id="fText"></div>
+          <div class="epi" id="fEpi"><h4>Что к этому привело</h4><div id="fEpiList"></div></div>
+          <div class="chron" id="fChron"></div>
+        </div>
+      </div>
+      <div class="foot">
+        <button class="btn" id="bAgain">Сыграть снова</button>
+      </div>
     </div>
   </section>
 
@@ -1846,10 +1871,11 @@ function finale(interrupted){
   G.final = {kind, title, cause, text, epilogue, chronicle, stats:{...s}};
 
   $('fKick').textContent = interrupted ? 'Летопись оборвана' : 'Итог правления · десять решений';
-  /* арт финала по kind (kind=null при досрочном выходе — без арта) */
-  const fa = $('fArt');
-  if(kind && END_ART[kind]){ fa.style.display = ''; fa.src = END_ART[kind]; }
-  else { fa.style.display = 'none'; fa.removeAttribute('src'); }
+  /* арт финала по kind (kind=null при досрочном выходе — без арта, текст на всю ширину);
+     показываем/скрываем бокс-подложку целиком, img возвращаем после возможного onerror */
+  const fa = $('fArt'), fab = $('fArtBox');
+  if(kind && END_ART[kind]){ fab.style.display = ''; fa.style.display = ''; fa.src = END_ART[kind]; }
+  else { fab.style.display = 'none'; fa.style.display = 'none'; fa.removeAttribute('src'); }
   $('fTitle').textContent = title;
   $('fCause').textContent = cause;
   $('fText').textContent = text;
