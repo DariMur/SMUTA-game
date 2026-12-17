@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>СМУТА · экран</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#070605}
+  body{display:flex;align-items:center;justify-content:center;
+       font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+       color:#e9dcc0;cursor:default}
+
+  #stage{position:relative;width:1920px;height:1080px;flex:0 0 auto;
+         transform:scale(var(--s,1));transform-origin:center center;
+         background:radial-gradient(120% 90% at 50% 0%,#241a14 0%,#120d0a 52%,#080605 100%);
+         overflow:hidden;isolation:isolate}
+  #stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+    background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 9px),
+                     repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 5px)}
+  #stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 260px 70px rgba(0,0,0,.9)}
+
+  /* ══════ HUD ══════ */
+  .hud{position:absolute;top:0;left:0;right:0;height:122px;padding:0 54px;z-index:6;
+       display:flex;align-items:center;justify-content:space-between;
+       border-bottom:1px solid rgba(200,155,74,.16);background:rgba(8,6,5,.55)}
+  .brand{display:flex;flex-direction:column;gap:6px;min-width:250px}
+  .brand b{font-size:27px;font-weight:500;letter-spacing:.46em}
+  .brand i{font-style:normal;font-size:12px;letter-spacing:.3em;color:#8a7a60;text-transform:uppercase}
+
+  .stats{display:flex;gap:46px;flex:1;justify-content:center}
+  .stat{width:196px}
+  .stat .top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .stat svg{width:24px;height:24px;stroke:#c9b99b;fill:none;stroke-width:1.6;
+            stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:all .3s}
+  .stat .lbl{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a7a60;flex:1}
+  .stat .val{font-size:17px;color:#c9b99b;font-variant-numeric:tabular-nums}
+  .stat .d{font-size:14px;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(4px);
+           transition:all .25s;margin-left:4px}
+  .stat .d.on{opacity:1;transform:none}
+  .stat .d.up{color:#8fb37a}
+  .stat .d.down{color:#d9583f}
+  .stat .track{height:6px;background:rgba(233,220,192,.1);position:relative;overflow:hidden}
+  .stat .track i{position:absolute;left:0;top:0;bottom:0;background:#c89b4a;transition:width .6s ease,background .4s}
+  .stat .track b{position:absolute;top:0;bottom:0;width:1px;background:rgba(8,6,5,.55)}
+  .stat .track .t25{left:25%}.stat .track .t50{left:50%}.stat .track .t75{left:75%}
+  .stat.low svg{stroke:#d9583f;opacity:1}
+  .stat.low .val{color:#d9583f}
+  .stat.low .track i{background:#b33a2b}
+  .stat.high svg{stroke:#d9a83f;opacity:1}
+  .stat.high .track i{background:#d9a83f}
+  .stat.bump{animation:bump .45s ease}
+  @keyframes bump{0%,100%{transform:none}30%{transform:translateY(-4px)}}
+
+  .hudr{display:flex;align-items:center;gap:38px;min-width:250px;justify-content:flex-end}
+  .ppl{text-align:right;line-height:1.25}
+  .ppl b{font-size:26px;font-weight:500;color:#e9dcc0;font-variant-numeric:tabular-nums}
+  .ppl i{display:block;font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a7a60}
+  .tbox{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:120px}
+  .tbox i{font-style:normal;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#7d6c52}
+  .ring{position:relative;width:84px;height:84px}
+  .ring svg{position:absolute;inset:0;width:84px;height:84px}
+  .ring .rbg{fill:none;stroke:rgba(233,220,192,.16);stroke-width:5}
+  .ring .rfg{fill:none;stroke:#c89b4a;stroke-width:5;stroke-linecap:round;
+             stroke-dasharray:226.2;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear,stroke .3s}
+  .ring.hot .rfg{stroke:#b33a2b}
+  .timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+         font-size:40px;font-variant-numeric:tabular-nums;color:#f0e5cd;line-height:1;transition:color .3s}
+  .timer.hot{color:#b33a2b;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .timer.off{color:#5f5342}
+
+  .tline{position:absolute;top:122px;left:0;right:0;height:3px;background:rgba(233,220,192,.06);z-index:6}
+  .tline i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6a2e,#c89b4a)}
+  .tline i.hot{background:#b33a2b}
+
+  /* ══════ ЭКРАНЫ ══════ */
+  .screen{position:absolute;inset:0;display:none;z-index:4}
+  .screen.on{display:flex}
+
+  /* ТИТУЛ */
+  #s-title{flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center}
+  #s-title .kick{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:#8a7a60;margin-bottom:34px}
+  #s-title h1{font-size:132px;letter-spacing:.28em;font-weight:500;line-height:1;margin-left:.28em;
+              text-shadow:0 0 80px rgba(179,58,43,.25)}
+  #s-title .rule{width:340px;height:1px;margin:38px 0 34px;
+    background:linear-gradient(90deg,transparent,rgba(179,58,43,.75),transparent)}
+  #s-title p{font-size:26px;color:#c9b99b;line-height:1.55;max-width:820px}
+  #s-title .small{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#6d6047;margin-top:18px}
+
+  .btn{padding:20px 54px;background:none;border:1px solid rgba(233,220,192,.4);color:#e9dcc0;
+       font-family:inherit;font-size:16px;letter-spacing:.26em;text-transform:uppercase;
+       cursor:pointer;transition:all .18s;border-radius:1px}
+  .btn:hover{background:rgba(233,220,192,.09);border-color:#e9dcc0}
+  .btn:disabled{opacity:.28;cursor:not-allowed}
+  .btn.small{padding:14px 32px;font-size:13px;letter-spacing:.2em}
+  .btn.ghost{border-color:rgba(233,220,192,.18);color:#a8946f}
+  #s-title .btn{margin-top:56px}
+
+  /* ЛОББИ */
+  #s-lobby{padding:150px 80px 60px;gap:60px}
+  .lob-left{flex:0 0 620px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+  .lob-left .kick{font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:#8a7a60}
+  .lob-left h2{font-size:46px;font-weight:500;letter-spacing:.06em;line-height:1.2}
+  .url{display:flex;align-items:center;gap:18px;padding:22px 26px;border:1px solid rgba(200,155,74,.4);
+       background:rgba(200,155,74,.06)}
+  .url .txt{font-size:38px;letter-spacing:.02em;color:#e9dcc0;font-variant-numeric:tabular-nums;
+            font-family:"Consolas",monospace}
+  .url .lbl{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a7a60;display:block;margin-bottom:6px}
+  .qr{width:200px;height:200px;background:#e9dcc0;padding:8px;flex:0 0 auto}
+  .qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .lob-note{font-size:15px;color:#8a7a60;line-height:1.6;max-width:520px}
+  .lob-note b{color:#c89b4a;font-weight:500}
+
+  .lob-right{flex:1;display:flex;flex-direction:column;border-left:1px solid rgba(200,155,74,.16);
+             padding-left:56px}
+  .lob-right .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+  .lob-right .head h3{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;font-weight:400}
+  .lob-right .head b{font-size:42px;font-weight:500;color:#c89b4a;font-variant-numeric:tabular-nums}
+  .plist{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;overflow:hidden}
+  .pchip{padding:11px 20px;border:1px solid rgba(233,220,192,.18);font-size:19px;color:#d8c9a8;
+         display:flex;align-items:center;gap:10px;animation:pin .35s ease}
+  .pchip::before{content:"";width:7px;height:7px;border-radius:50%;background:#8fb37a}
+  .pchip.new{border-color:#c89b4a}
+  @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .lob-foot{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:20px}
+
+  /* ИГРА */
+  #s-game{padding:150px 54px 40px;gap:44px}
+  .chp{flex:0 0 660px;display:flex;flex-direction:column;
+       background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
+       box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4);
+       padding:26px 38px 32px;color:#241a12;position:relative;overflow:hidden}
+  .chp::before{content:"";position:absolute;inset:11px;border:1px solid rgba(90,62,32,.24);pointer-events:none;border-radius:2px}
+  .chp-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;
+           position:relative;z-index:2}
+  .chp-top .rnd{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(90,62,32,.7)}
+  .chp-top .yr{font-size:15px;letter-spacing:.2em;color:rgba(90,62,32,.72)}
+  .chp .art{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;
+            justify-content:center;padding:18px 0 6px}
+  .chp .art .niche{position:absolute;left:16%;right:16%;top:6px;bottom:0;border:1px solid rgba(90,62,32,.22);
+    border-bottom:none;border-radius:190px 190px 0 0;
+    background:radial-gradient(120% 100% at 50% 100%,rgba(179,58,43,.1),transparent 72%)}
+  .chp .art svg{position:relative;width:280px;height:280px;stroke:#3b2a1c;fill:none;stroke-width:2.4;
+    stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .chp .who{padding-top:18px;border-top:1px solid rgba(90,62,32,.28);text-align:center}
+  .chp .who b{display:block;font-size:27px;letter-spacing:.14em;text-transform:uppercase;
+              color:#6b4a26;font-weight:700}
+  .chp .who i{display:block;font-style:italic;font-size:16px;color:#8a6a45;margin-top:7px}
+  .chp .quote{margin-top:20px;font-size:28px;line-height:1.4;color:#241a12;font-weight:500;text-align:center}
+  .chp .quote::before{content:"«";color:rgba(179,58,43,.5);margin-right:2px}
+  .chp .quote::after{content:"»";color:rgba(179,58,43,.5);margin-left:2px}
+
+
+  .col{flex:1;display:flex;flex-direction:column;min-width:0}
+  .qhead{padding-bottom:18px;border-bottom:1px solid rgba(200,155,74,.18);margin-bottom:4px}
+  .qhead span{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#7d6c52}
+  .qhead h3{font-size:40px;font-weight:500;letter-spacing:.05em;color:#e9dcc0;margin-top:10px;line-height:1.1}
+  .opts{display:flex;flex-direction:column;gap:16px;justify-content:center;flex:1}
+  .opt{position:relative;display:flex;align-items:center;gap:26px;padding:0 30px;
+       border:1px solid rgba(233,220,192,.2);background:rgba(233,220,192,.03);
+       transition:border-color .2s,background .2s;overflow:hidden;
+       flex:1 1 0;min-height:100px;max-height:190px}
+  .opt:hover{border-color:rgba(200,155,74,.55);background:rgba(200,155,74,.06)}
+  .opt:hover .k{background:rgba(200,155,74,.14)}
+  .opt .k{flex:0 0 54px;height:54px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
+          display:flex;align-items:center;justify-content:center;font-size:21px;z-index:2;
+          transition:all .2s}
+  .opt .n{flex:1;font-size:26px;line-height:1.28;color:#e4d7ba;z-index:2;transition:color .2s}
+  .opt .cnt{font-size:34px;color:#c89b4a;font-variant-numeric:tabular-nums;z-index:2;opacity:0;
+            transform:translateX(12px);transition:all .35s}
+  .opt .pct{font-size:15px;color:#8a7a60;z-index:2;opacity:0;width:52px;text-align:right}
+  .opt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(200,155,74,.13);
+             transition:width .8s cubic-bezier(.2,.85,.25,1)}
+  .opt.win{border-color:rgba(179,58,43,.85);background:rgba(179,58,43,.06)}
+  .opt.win .fill{background:rgba(179,58,43,.28)}
+  .opt.win .cnt{color:#e0796a}
+  .opt.dim{opacity:.5}
+  .opt.tie{cursor:pointer}
+  .opt.tie:hover{border-color:#c89b4a;background:rgba(200,155,74,.08)}
+
+  .bar{display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-top:16px;
+       border-top:1px solid rgba(233,220,192,.12);font-size:15px;color:#a8946f;
+       letter-spacing:.14em;text-transform:uppercase;min-height:52px}
+  .bar .l{display:flex;align-items:center;gap:14px}
+  .bar .l b{color:#c89b4a;font-weight:500;font-variant-numeric:tabular-nums}
+  .bar .r{color:#8a7a60;letter-spacing:.18em;font-size:13px}
+  .dots{display:flex;gap:6px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:rgba(233,220,192,.18);display:block;transition:all .3s}
+  .dots i.on{background:#8fb37a;box-shadow:0 0 10px rgba(143,179,122,.6)}
+
+  /* ФИНАЛ */
+  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:150px 120px 60px;text-align:center}
+  #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:22px}
+  #s-final h2{font-size:62px;font-weight:500;letter-spacing:.12em;line-height:1.1;margin-bottom:18px}
+  #s-final .cause{font-size:19px;letter-spacing:.24em;text-transform:uppercase;color:#b33a2b;margin-bottom:26px}
+  #s-final .txt{font-size:24px;line-height:1.55;color:#c9b99b;max-width:1100px;margin-bottom:34px}
+  .chron{display:grid;grid-template-columns:1fr 1fr;gap:8px 60px;text-align:left;width:100%;
+         max-width:1320px;border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
+         padding:24px 0;margin-bottom:34px;max-height:300px;overflow:hidden}
+  .chron div{font-size:16px;line-height:1.45;color:#a8946f;padding-left:18px;position:relative}
+  .chron div::before{content:"·";position:absolute;left:2px;color:#b33a2b}
+  #s-final .title{font-size:34px;letter-spacing:.2em;text-transform:uppercase;color:#c89b4a;margin-bottom:32px}
+  #s-final .foot{display:flex;gap:26px;align-items:center}
+
+  .endbtn{padding:12px 18px;background:none;border:1px solid rgba(233,220,192,.22);color:#a8946f;
+          font-family:inherit;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+          cursor:pointer;transition:all .18s;white-space:nowrap;border-radius:2px}
+  .endbtn:hover{border-color:#b33a2b;color:#e0796a;background:rgba(179,58,43,.1)}
+  .endbtn.arm{border-color:#b33a2b;color:#e0796a;background:rgba(179,58,43,.16)}
+
+  /* ── монета ── */
+  .coinov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;
+          align-items:center;justify-content:center;gap:10px;background:rgba(6,5,4,.975);
+          backdrop-filter:blur(6px)}
+  .coinov.on{display:flex}
+  .coinov .ctxt{font-size:22px;letter-spacing:.3em;text-transform:uppercase;color:#a8946f;
+                margin-top:14px;transition:opacity .4s}
+  .coinov .cres{font-size:40px;color:#e9dcc0;text-align:center;line-height:1.3;
+                opacity:0;transform:translateY(10px);transition:all .45s;max-width:1100px;
+                min-height:58px}
+  .coinov .cres.on{opacity:1;transform:none}
+  .coinov .cres b{color:#c89b4a;font-weight:500}
+
+  .coinscene{position:relative;width:320px;height:600px;perspective:1100px;
+             perspective-origin:50% 52%;margin-bottom:2px}
+  .coinstage{position:absolute;left:50%;bottom:10px;width:560px;height:180px;margin-left:-280px;
+    border-radius:50%;z-index:0;pointer-events:none;
+    background:radial-gradient(50% 50% at 50% 58%,rgba(196,158,86,.20) 0%,rgba(150,115,58,.10) 40%,rgba(0,0,0,0) 72%);
+    filter:blur(6px)}
+  .coinshadow{position:absolute;left:50%;bottom:34px;width:250px;height:38px;margin-left:-104px;
+    border-radius:50%;z-index:1;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(10,7,4,.95) 0%,rgba(18,12,6,.72) 44%,rgba(20,14,8,0) 78%);
+    filter:blur(4px);transform:scale(1);opacity:.95}
+  .coinglow{position:absolute;left:50%;bottom:110px;width:420px;height:420px;margin-left:-210px;
+    border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(200,155,74,.22) 0%,rgba(200,155,74,.07) 42%,rgba(200,155,74,0) 72%)}
+  .cointoss{position:absolute;left:50%;bottom:104px;width:240px;height:240px;margin-left:-120px;
+    transform-style:preserve-3d;will-change:transform;z-index:2}
+  .coin3d{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;
+    transform:rotateX(0deg)}
+
+  .face{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+    backface-visibility:hidden;transform-style:preserve-3d}
+  .face.front{transform:translateZ(9px)}
+  .face.back{transform:rotateX(180deg) translateZ(9px)}
+  .face .plate{position:absolute;inset:0;border-radius:50%;
+    background:
+      radial-gradient(60% 55% at 32% 24%,rgba(255,246,214,.92),rgba(255,246,214,0) 62%),
+      radial-gradient(120% 120% at 68% 82%,#8d6a26 0%,#c9a253 34%,#e6cd8b 52%,#b58f3d 74%,#7a5a1e 100%);
+    box-shadow:inset 0 0 30px rgba(60,38,6,.55),inset 0 3px 0 rgba(255,247,214,.5),
+               inset 0 -4px 8px rgba(40,24,4,.55)}
+  /* чеканная фактура: мелкие вмятины и патина */
+  .face .grain{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    opacity:.5;mix-blend-mode:overlay;
+    background-image:
+      radial-gradient(circle at 22% 38%,rgba(255,255,255,.5) 0 .6px,transparent 1.4px),
+      radial-gradient(circle at 71% 22%,rgba(0,0,0,.55) 0 .7px,transparent 1.5px),
+      radial-gradient(circle at 48% 76%,rgba(255,255,255,.42) 0 .6px,transparent 1.4px),
+      radial-gradient(circle at 82% 62%,rgba(0,0,0,.5) 0 .7px,transparent 1.5px),
+      radial-gradient(circle at 14% 68%,rgba(0,0,0,.45) 0 .6px,transparent 1.4px);
+    background-size:9px 9px,11px 11px,13px 13px,15px 15px,17px 17px}
+  .face .patina{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:
+      radial-gradient(70% 60% at 50% 108%,rgba(60,40,10,.5),transparent 62%),
+      radial-gradient(50% 50% at 18% 12%,rgba(255,252,232,.35),transparent 60%);
+    mix-blend-mode:soft-light;opacity:.9}
+  .face .scuff{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:.35;
+    background:
+      linear-gradient(112deg,transparent 46%,rgba(255,255,255,.5) 47%,transparent 48%),
+      linear-gradient(104deg,transparent 62%,rgba(0,0,0,.4) 63%,transparent 64%),
+      linear-gradient(168deg,transparent 28%,rgba(0,0,0,.3) 29%,transparent 30%)}
+  .face .beads{position:absolute;inset:9px;border-radius:50%;
+    border:2px solid rgba(92,66,22,.55);
+    background:
+      repeating-conic-gradient(from 0deg,rgba(255,240,200,.55) 0deg 2.2deg,rgba(120,88,30,.28) 2.2deg 5deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 88%,#000 88.5% 100%);
+            mask:radial-gradient(circle,transparent 0 88%,#000 88.5% 100%)}
+  .face .disc{position:absolute;inset:26px;border-radius:50%;
+    border:1px solid rgba(92,66,22,.4);
+    box-shadow:inset 0 0 18px rgba(90,60,10,.28)}
+  .face .relief{position:absolute;inset:34px;width:calc(100% - 68px);height:calc(100% - 68px);
+    fill:none;stroke:#5c400f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+    opacity:.8;
+    filter:drop-shadow(0 1.4px 0 rgba(255,247,214,.85)) drop-shadow(0 -0.8px 0 rgba(48,30,4,.55))}
+  .face .sweep{position:absolute;inset:-40%;pointer-events:none;
+    background:linear-gradient(115deg,transparent 38%,rgba(255,252,235,.5) 47%,rgba(255,252,235,.05) 53%,transparent 60%);
+    mix-blend-mode:screen;opacity:.55}
+  .face .edgefx{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset 0 0 0 3px rgba(74,50,12,.55),inset 0 0 0 6px rgba(255,240,196,.35)}
+  .face .txt{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:13px;
+    letter-spacing:.34em;color:#6a4c14;opacity:.8;font-weight:600}
+
+  .rim{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+  .rim i{position:absolute;left:0;top:0;display:block;
+    background:linear-gradient(180deg,#8a6a26 0%,#e3ca86 32%,#c19c46 58%,#6f5117 100%);
+    box-shadow:inset 0 0 4px rgba(0,0,0,.4)}
+
+  .toast{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:9;
+         padding:12px 26px;border:1px solid rgba(200,155,74,.5);background:rgba(12,9,7,.94);
+         font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#c89b4a;
+         opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="hud" id="hud">
+    <div class="brand"><b>СМУТА</b><i id="hudSub">1598 · Москва</i></div>
+    <div class="stats" id="stats"></div>
+    <div class="hudr">
+      <div class="ppl"><b id="pcount">0</b><i id="pword">участников</i></div>
+      <div class="tbox">
+        <div class="ring">
+          <svg viewBox="0 0 84 84">
+            <circle class="rbg" cx="42" cy="42" r="36"/>
+            <circle class="rfg" id="ring" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/>
+          </svg>
+          <div class="timer off" id="timer">—</div>
+        </div>
+        <i id="tlabel">секунд</i>
+      </div>
+      <button class="endbtn" id="bEnd" title="Завершить игру досрочно (Esc)">Завершить</button>
+    </div>
+  </div>
+  <div class="tline"><i id="tfill"></i></div>
+
+  <!-- ТИТУЛ -->
+  <section class="screen on" id="s-title">
+    <div class="kick">1598 · Москва</div>
+    <h1>СМУТА</h1>
+    <div class="rule"></div>
+    <p>Пресеклась династия. Трон пуст, и каждый, кто рядом, уже примеряет шапку.</p>
+    <p class="small">Зал голосует · ты решаешь · история записывает</p>
+    <button class="btn" id="bStart">Собрать участников</button>
+  </section>
+
+  <!-- ЛОББИ -->
+  <section class="screen" id="s-lobby">
+    <div class="lob-left">
+      <div class="kick">Набор участников</div>
+      <h2>Пусть каждый возьмёт<br>свой голос</h2>
+      <div class="url">
+        <div style="flex:1">
+          <span class="lbl">Откройте на телефоне</span>
+          <div class="txt" id="joinUrl">localhost:8000/play</div>
+        </div>
+        <div class="qr" id="qrBox"><img id="qr" alt="QR"></div>
+      </div>
+      <div class="lob-note" id="lobNote">Телефоны — в той же Wi-Fi сети. Имя появится на экране.</div>
+    </div>
+    <div class="lob-right">
+      <div class="head"><h3>В игре</h3><b id="lobbyCount">0</b></div>
+      <div class="plist" id="plist"></div>
+      <div class="lob-foot">
+        <button class="btn ghost small" id="bDemo">Демо с ботами</button>
+        <button class="btn" id="bPlay" disabled>Начать правление</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ИГРА -->
+  <section class="screen" id="s-game">
+    <div class="chp" id="chp">
+      <div class="chp-top">
+        <span class="rnd" id="cRound">Раунд 1</span>
+        <span class="yr" id="cYear">1598</span>
+      </div>
+      <div class="art"><div class="niche"></div><div id="cArt"></div></div>
+      <div class="who"><b id="cName">Гонец</b><i id="cRole">из-под Кром</i></div>
+      <div class="quote" id="cText"></div>
+    </div>
+    <div class="col">
+      <div class="qhead"><span>Решение</span><h3 id="qTitle">Пустой трон</h3></div>
+      <div class="opts" id="opts"></div>
+      <div class="bar">
+        <div class="l"><span>Голоса</span><b id="voteN">0 / 0</b><div class="dots" id="dots"></div></div>
+        <div class="r" id="barHint">ждите голосов</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФИНАЛ -->
+  <section class="screen" id="s-final">
+    <div class="kick" id="fKick">1613 · Москва</div>
+    <h2 id="fTitle">Тихий государь</h2>
+    <div class="cause" id="fCause"></div>
+    <div class="txt" id="fText"></div>
+    <div class="chron" id="fChron"></div>
+    <div class="title" id="fRank"></div>
+    <div class="foot">
+      <button class="btn" id="bAgain">Сыграть снова</button>
+    </div>
+  </section>
+
+  <div class="coinov" id="coinov">
+    <div class="coinscene">
+      <div class="coinglow"></div>
+      <div class="coinstage"></div>
+      <div class="coinshadow" id="coinshadow"></div>
+      <div class="cointoss" id="toss">
+        <div class="coin3d" id="coin">
+          <div class="face front">
+            <div class="plate"></div><div class="grain"></div><div class="patina"></div>
+            <div class="beads"></div><div class="disc"></div>
+            <svg class="relief" viewBox="0 0 100 100">
+              <path d="M26 60V38l10 9 14-19 14 19 10-9v22z"/>
+              <path d="M26 66h48"/>
+              <circle cx="50" cy="15" r="3.2"/>
+              <circle cx="21" cy="32" r="2.4"/><circle cx="79" cy="32" r="2.4"/>
+              <path d="M33 74h34"/><path d="M40 80h20"/>
+            </svg>
+            <div class="txt">1613</div>
+            <div class="scuff"></div><div class="sweep"></div><div class="edgefx"></div>
+          </div>
+          <div class="face back">
+            <div class="plate"></div><div class="grain"></div><div class="patina"></div>
+            <div class="beads"></div><div class="disc"></div>
+            <svg class="relief" viewBox="0 0 100 100">
+              <path d="M50 16v56"/><path d="M37 32h26"/>
+              <path d="M50 16l-4 6h8z"/>
+              <path d="M31 78h38"/>
+              <path d="M35 60c5 8 25 8 30 0"/>
+              <path d="M28 46c-4 10-4 18 0 26"/><path d="M72 46c4 10 4 18 0 26"/>
+            </svg>
+            <div class="txt">СМУТА</div>
+            <div class="scuff"></div><div class="sweep"></div><div class="edgefx"></div>
+          </div>
+          <div class="rim" id="rim"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctxt" id="cointxt">Ничья · монета решает</div>
+    <div class="cres" id="coinres"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ═══════════════ ИКОНЫ ═══════════════ */
+const ART = {
+  crown:`<svg viewBox="0 0 200 200"><path d="M52 132 L52 76 L78 100 L100 60 L122 100 L148 76 L148 132 Z"/><path d="M52 146 H148"/><circle cx="100" cy="48" r="7"/><circle cx="46" cy="68" r="5"/><circle cx="154" cy="68" r="5"/></svg>`,
+  dagger:`<svg viewBox="0 0 200 200"><path d="M56 150 L136 62"/><path d="M128 54 L146 72"/><path d="M50 144 L62 156"/><path d="M104 96 C108 108 102 120 92 126"/><circle cx="150" cy="140" r="12"/><circle cx="170" cy="118" r="6"/></svg>`,
+  bread:`<svg viewBox="0 0 200 200"><path d="M56 124 Q56 74 100 74 Q144 74 144 124 Z"/><path d="M56 124 H144"/><path d="M76 96 L76 76"/><path d="M100 88 L100 74"/><path d="M124 96 L124 76"/><path d="M48 152 H152" stroke-dasharray="6 9"/></svg>`,
+  bell:`<svg viewBox="0 0 200 200"><path d="M70 132 Q70 66 100 54 Q130 66 130 132 Z"/><path d="M56 136 H144"/><circle cx="100" cy="152" r="10"/><path d="M100 40 V24"/></svg>`,
+  saber:`<svg viewBox="0 0 200 200"><path d="M52 152 Q104 142 128 100 Q142 72 136 40"/><path d="M126 48 L146 36"/><path d="M44 144 L60 160"/><circle cx="158" cy="140" r="16"/><path d="M150 140 H166 M158 132 V148"/></svg>`,
+  dome:`<svg viewBox="0 0 200 200"><path d="M78 124 Q78 66 100 56 Q122 66 122 124"/><path d="M68 124 H132"/><path d="M62 124 V168 M138 124 V168"/><path d="M100 56 L100 30"/><path d="M88 38 H112"/></svg>`,
+  horse:`<svg viewBox="0 0 200 200"><path d="M48 156 Q54 100 92 92 Q106 64 138 64 Q152 72 146 90 Q166 102 160 120 Q152 140 120 140"/><path d="M84 140 L84 160 M126 140 L126 160"/><path d="M138 64 L156 48"/><circle cx="150" cy="76" r="3"/></svg>`,
+  mask:`<svg viewBox="0 0 200 200"><path d="M62 62 H138 Q146 62 144 78 Q138 132 100 150 Q62 132 56 78 Q54 62 62 62 Z"/><path d="M80 92 Q88 86 96 92"/><path d="M104 92 Q112 86 120 92"/><path d="M86 122 Q100 132 114 122"/></svg>`,
+  gate:`<svg viewBox="0 0 200 200"><path d="M52 168 V72 H148 V168"/><path d="M80 168 V112 Q100 94 120 112 V168"/><path d="M52 72 L100 44 L148 72"/><path d="M100 44 V24"/></svg>`,
+  scroll:`<svg viewBox="0 0 200 200"><path d="M66 48 H136 Q146 48 146 60 V152 Q146 164 136 164 H66 Q56 164 56 152 V60 Q56 48 66 48 Z"/><path d="M76 76 H126 M76 96 H126 M76 116 H126 M76 136 H104"/></svg>`,
+  purse:`<svg viewBox="0 0 200 200"><path d="M70 82 Q70 56 100 56 Q130 56 130 82"/><path d="M58 82 H142 Q150 82 148 94 L138 156 Q136 168 124 168 H76 Q64 168 62 156 L52 94 Q50 82 58 82 Z"/><path d="M88 112 H112 M100 100 V124"/></svg>`,
+  skull:`<svg viewBox="0 0 200 200"><path d="M66 92 Q66 52 100 52 Q134 52 134 92 Q134 114 124 122 V150 H76 V122 Q66 114 66 92 Z"/><circle cx="86" cy="94" r="9"/><circle cx="114" cy="94" r="9"/><path d="M94 124 H106"/></svg>`,
+  chain:`<svg viewBox="0 0 200 200"><path d="M44 64 L74 94"/><path d="M74 94 L104 64"/><path d="M104 64 L134 94"/><path d="M134 94 L164 64" stroke-dasharray="8 8"/><path d="M134 94 L164 124"/><path d="M44 64 L74 34"/></svg>`,
+  fingers:`<svg viewBox="0 0 200 200"><path d="M100 168 V70"/><path d="M78 96 L100 58 L122 96"/><path d="M56 130 L90 76"/><path d="M144 130 L110 76"/><circle cx="100" cy="44" r="6"/></svg>`,
+  tiara:`<svg viewBox="0 0 200 200"><path d="M62 156 V92 L80 112 L100 74 L120 112 L138 92 V156 Z"/><path d="M52 156 H148"/><path d="M74 106 V136 M100 92 V136 M126 106 V136"/></svg>`,
+  banner:`<svg viewBox="0 0 200 200"><path d="M66 172 V40"/><path d="M66 46 H146 L128 70 L146 94 H66"/><path d="M56 172 H80"/><path d="M96 126 L114 146"/></svg>`
+};
+
+const METERS = [
+  {key:'people', label:'Народ',   ic:`<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.4"/><path d="M5 20v-2.6a7 7 0 0 1 14 0V20"/></svg>`},
+  {key:'boyars', label:'Бояре',   ic:`<svg viewBox="0 0 24 24"><path d="M4 17 12 4l8 13"/><path d="M4 17h16"/><path d="M9 21h6"/></svg>`},
+  {key:'church', label:'Церковь', ic:`<svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M7 8h10"/><path d="M9 22V13h6v9"/></svg>`},
+  {key:'army',   label:'Рать',    ic:`<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M16 3l5 5"/><path d="M3 17l4 4"/></svg>`}
+];
+
+/* ═══════════════ ПЕРСОНАЖИ ═══════════════ */
+const CHARS = {
+  gonets:  {n:'Гонец',            r:'из-под Кром, третьи сутки в седле', ic:'horse'},
+  kupets:  {n:'Иноземный купец',  r:'Амбросий ван дер Мер, из Амстердама', ic:'purse'},
+  dyak:    {n:'Дьяк',             r:'Разрядного приказа', ic:'scroll'},
+  golova:  {n:'Стрелецкий голова',r:'Григорий Мясоед, с Пятницкой', ic:'saber'},
+  monah:   {n:'Монах-летописец',  r:'из Чудова монастыря', ic:'dome'},
+  boyar:   {n:'Боярин думы',      r:'князь Фёдор Мстиславский', ic:'tiara'},
+  jurodivy:{n:'Юродивый',         r:'Ванька, что на паперти', ic:'mask'},
+  rotmistr:{n:'Польский ротмистр',r:'пан Стравинский, из-под Смоленска', ic:'banner'},
+  nuncij:  {n:'Папский нунций',   r:'из Рима, с грамотой и сундуком', ic:'crown'},
+  lekar:   {n:'Немецкий лекарь',  r:'доктор Вендель, из Любека', ic:'skull'}
+};
+
+/* ═══════════════ КАРТЫ ═══════════════ */
+const CARDS = [
+{id:'sobor', ch:'boyar', year:1598, t:'Пустой трон',
+ text:'Государь, собор ждёт. Иов уже держит шапку, а мы — счёт твоим обещаниям.',
+ opts:[
+  {n:'Принять венец и не обещать ничего', e:{church:9,people:6,boyars:-7}, w:3,
+   c:'Венчан на царство. Обещаний не дано — значит, и нарушать нечего.'},
+  {n:'Принять венец и подтвердить старые вольности', e:{boyars:11,church:3,people:-6}, w:2,
+   c:'Вольности подтверждены. Бояре довольны, посад считает убытки.'},
+  {n:'Отказаться, пока не поздно', e:{church:-13,people:-9,boyars:7}, w:1,
+   c:'От венца отказался. Собор разошёлся в молчании.'},
+  {n:'Взять венец и объявить: судить буду сам', e:{people:8,boyars:-11,army:5,church:-4}, w:2,
+   c:'Объявлено: суд — государев. Дума обиделась первой.'}
+ ]},
+
+{id:'uglich', ch:'monah', year:1591, t:'Углич',
+ text:'Я записал, как велено: царевич сам себя. Но рука дрожала, государь, и это тоже останется в летописи.',
+ opts:[
+  {n:'Писать «сам себя»', e:{church:7,people:-13}, w:2, c:'В летопись вписано: «сам себя». Народ не поверил.'},
+  {n:'Писать «зарезан»', e:{people:9,church:-9,boyars:-6}, w:2, c:'В летопись вписано: «зарезан». Церковь промолчала.'},
+  {n:'Не писать вовсе', e:{church:-4,people:-3,boyars:5}, w:2, c:'Лист оставлен пустым. Пустое место читается громче.'}
+ ]},
+
+{id:'golod', ch:'dyak', year:1601, t:'Хлеб',
+ text:'Третья смета за год. Хлеб втрое, а в твоих житницах — мыши. Открывать или держать до весны?',
+ opts:[
+  {n:'Открыть житницы даром', e:{people:16,boyars:-9}, w:3, c:'Житницы открыты. Хлеб раздавали без счёта.'},
+  {n:'Продать втридорога', e:{boyars:11,people:-16}, w:1, c:'Хлеб продан с прибылью. Прибыль ушла в казну.'},
+  {n:'Открыть, но только своим', e:{people:5,boyars:3,church:-6}, w:2, c:'Хлеб дан своим. Остальные запомнили, кто им не был.'},
+  {n:'Раздать зерно на посев, а есть — весной', e:{people:-4,boyars:4,army:3,church:4}, w:1,
+   c:'Зерно ушло в землю. До весны дожили не все.'}
+ ]},
+
+{id:'torg', ch:'kupets', year:1602, t:'Пошлина',
+ text:'Я плачу в Архангельске и ещё раз в Вологде. Дайте мне один путь — я дам вам казну.',
+ opts:[
+  {n:'Один путь, одна пошлина', e:{boyars:6,people:4,army:3}, w:2, c:'Торг пошёл одним путём. Казне полегчало.'},
+  {n:'Оставить двойную', e:{boyars:9,people:-7}, w:1, c:'Двойная пошлина осталась. Купцы поехали мимо.'},
+  {n:'Пустить беспошлинно', e:{people:3,boyars:-10,army:-5}, w:1, c:'Торг беспошлинный. Казна пуста, пристань шумит.'}
+ ]},
+
+{id:'strelcy', ch:'golova', year:1603, t:'Жалованье',
+ text:'Стрельцы не получали с Покрова. Я держу их словом, но слово кончается в пятницу.',
+ opts:[
+  {n:'Выдать серебром', e:{army:15,boyars:-9}, w:3, c:'Жалованье выдано серебром. Стрельцы довольны.'},
+  {n:'Выдать медью и водкой', e:{army:5,boyars:-2,people:-5}, w:2, c:'Выдали медью. К вечеру полгорода было пьяно.'},
+  {n:'Сказать: после Пасхи', e:{army:-15,boyars:7}, w:1, c:'Жалованье отложено. Стрельцы разошлись по домам.'}
+ ]},
+
+{id:'volosti', ch:'monah', year:1604, t:'Волости',
+ text:'Патриарх просит три волости. Я прошу одну — на хлеб братии. Обещаю молиться так, что услышит и Рим.',
+ opts:[
+  {n:'Отписать три', e:{church:14,boyars:-10}, w:2, c:'Три волости отписаны церкви.'},
+  {n:'Отписать одну', e:{church:5,boyars:-3}, w:2, c:'Отписана одна волость. Все остались недовольны.'},
+  {n:'Отказать обеим', e:{church:-14,boyars:9}, w:1, c:'Отказано. Патриарх обиделся, думные — нет.'}
+ ]},
+
+{id:'lzhe', ch:'gonets', year:1605, t:'Самозванец',
+ text:'Он идёт из-под Кром, а имя у него — твоё. Говорит, что ты — не ты.',
+ opts:[
+  {n:'Выслать войско', e:{army:10,people:-7}, w:2, c:'Войско выслано навстречу. Дорога дорогая.'},
+  {n:'Купить его бояр', e:{boyars:-12,army:5}, w:2, c:'Бояр самозванца купили. Он узнал об этом первым.'},
+  {n:'Выслать попа с крестом', e:{church:9,people:5,army:-7}, w:1, c:'Поп вышел с крестом. Войско не вышло.'}
+ ]},
+
+{id:'pesnya', ch:'jurodivy', year:1605, t:'Песня',
+ text:'На площади поют: «Царь наш — татарин, шапка с чужого плеча». Я подпеваю. Мне-то что.',
+ opts:[
+  {n:'Найти певцов', e:{people:-13,army:5}, w:1, c:'Певцов нашли. Песню поют тише, но поют.'},
+  {n:'Смеяться вместе с ними', e:{people:10,church:-8}, w:2, c:'Царь смеялся с площадью. Площадь запомнила.'},
+  {n:'Позвать петь во дворец', e:{people:8,boyars:-6,church:-4}, w:3, c:'Певцы поют во дворце. Площадь поёт про дворец.'}
+ ]},
+
+{id:'mor', ch:'lekar', year:1608, t:'Мор',
+ text:'В слободе сто двадцать мёртвых за неделю. Дайте мне дом и двух людей — я переломлю ход болезни. Не дадите — молитесь.',
+ opts:[
+  {n:'Пустить лекаря', e:{people:12,church:-10}, w:2, c:'Лекарь пущен. Церковь назвала это ересью.'},
+  {n:'Пост и крестный ход', e:{church:12,people:-10}, w:2, c:'Велено поститься и молиться. Мор не прошёл.'},
+  {n:'Выгнать слободу за город', e:{people:-14,army:4}, w:1, c:'Слободу выгнали за город. Мор пошёл с ними.'}
+ ]},
+
+{id:'holop', ch:'boyar', year:1609, t:'Холопы',
+ text:'Беглые собираются в ватаги. Верни их на дворы, государь, иначе нам некого кормить.',
+ opts:[
+  {n:'Дать волю', e:{people:15,boyars:-15}, w:1, c:'Беглым дана воля. Бояре лишились рук.'},
+  {n:'Вернуть господам', e:{boyars:15,people:-15}, w:2, c:'Беглых вернули на дворы. Ватаги ушли в леса.'},
+  {n:'Взять в рать', e:{army:12,people:-3,boyars:-9}, w:3, c:'Беглых взяли в рать. Теперь у них есть чем ответить.'}
+ ]},
+
+{id:'obryad', ch:'monah', year:1610, t:'Два перста',
+ text:'Одни крестятся двумя, другие тремя. Я видел, как из-за этого убили дьякона.',
+ opts:[
+  {n:'Велеть по старине', e:{church:9,people:6,boyars:-5}, w:2, c:'Велено держаться старого обряда.'},
+  {n:'Велеть по-новому', e:{church:-11,people:-8}, w:1, c:'Велено по-новому. Половина не послушала.'},
+  {n:'Пусть каждый как хочет', e:{church:-15,people:9}, w:2, c:'Обряд оставлен на совесть. Церковь этого не простила.'}
+ ]},
+
+{id:'vorota', ch:'boyar', year:1610, t:'Ворота',
+ text:'Поляки у ворот. Впустим — будет тихо. Не впустим — будет честно. Выбирай, государь, что тебе дороже.',
+ opts:[
+  {n:'Впустить', e:{boyars:12,church:-16,people:-13}, w:1, c:'Поляки вошли в Кремль. Ты остался в нём, но не хозяином.'},
+  {n:'Запереть ворота', e:{people:13,boyars:-13,army:-6}, w:2, c:'Ворота заперты. Бояре ушли к полякам сами.'},
+  {n:'Впустить, но с условием', e:{boyars:5,army:-3,church:-7}, w:3, c:'Впущены с условием. Условие никто не записал.'}
+ ]},
+
+{id:'germogen', ch:'monah', year:1611, t:'Темница',
+ text:'Патриарх в темнице пишет грамоты. Тюремщики уже боятся его больше, чем тебя.',
+ opts:[
+  {n:'Освободить', e:{church:16,boyars:-12}, w:3, c:'Патриарх выпущен. Грамоты пошли по городам.'},
+  {n:'Оставить в темнице', e:{church:-18,boyars:8}, w:1, c:'Патриарх остался. Грамоты всё равно пошли.'},
+  {n:'Перевести в дальний монастырь', e:{church:6,boyars:-4}, w:2, c:'Патриарха увезли тихо. Он писал и там.'}
+ ]},
+
+{id:'minin', ch:'kupets', year:1612, t:'Третья деньга',
+ text:'Купец Минин бьёт по столу: отдай третью деньгу. Я дам — но счёт запомню.',
+ opts:[
+  {n:'Дать грамоту на сбор', e:{people:13,army:10,boyars:-9}, w:3, c:'Грамота дана. Ополчение собралось.'},
+  {n:'Не вмешиваться', e:{boyars:9,people:-13}, w:1, c:'Царь не вмешался. Купцы собрали сами.'},
+  {n:'Дать половину и свой стяг', e:{people:7,army:6,boyars:-5}, w:2, c:'Дали половину и стяг. Стяг запомнили больше.'}
+ ]},
+
+{id:'nuncij', ch:'nuncij', year:1612, t:'Корона из Рима',
+ text:'Рим предлагает корону и войско. Просит только унию. Это дешевле войны, государь.',
+ opts:[
+  {n:'Принять', e:{church:-18,army:8,boyars:6}, w:1, c:'Уния принята. Половина церкви ушла в раскол.'},
+  {n:'Выгнать за ворота', e:{church:10,people:8}, w:3, c:'Нунций выгнан. Рим обиделся.'},
+  {n:'Выслушать и промолчать', e:{church:-6,army:4}, w:2, c:'Нунций уехал, так и не поняв ответа.'}
+ ]},
+
+{id:'kreml', ch:'golova', year:1612, t:'Кремль',
+ text:'Мы стоим у Кремля. Внутри поляки, внутри бояре, и все ждут одного слова.',
+ opts:[
+  {n:'Штурм', e:{army:11,people:8,church:-6}, w:3, c:'Кремль взят штурмом. Кровь на брусчатке.'},
+  {n:'Держать осаду', e:{army:-9,people:-8,church:8}, w:1, c:'Осада затянулась. Люди мёрли от голода.'},
+  {n:'Дать выйти без крови', e:{army:-4,people:5,church:7}, w:2, c:'Поляков выпустили. Они унесли то, что смогли.'}
+ ]},
+
+{id:'perepis', ch:'dyak', year:1603, t:'Перепись',
+ text:'В трёх уездах не досчитали сорок тысяч душ. Писать как есть или как надо?',
+ opts:[
+  {n:'Как есть', e:{people:7,boyars:-6}, w:2, c:'В книги вписано как есть. Убыль видна всем.'},
+  {n:'Как надо', e:{boyars:9,people:-7,army:5}, w:1, c:'В книги вписано как надо. Подати собраны с мёртвых.'},
+  {n:'Не писать вовсе', e:{boyars:2,people:-2,church:-2}, w:2, c:'Перепись отложена. Никто ничего не узнал.'}
+ ]},
+
+{id:'krym', ch:'gonets', year:1607, t:'Крым',
+ text:'Татары на Оке, жгут сёла. Воевода просит полки с севера — а там уже некого снимать.',
+ opts:[
+  {n:'Снять полки с севера', e:{army:8,people:-9}, w:2, c:'Полки ушли на Оку. Север остался без них.'},
+  {n:'Откупиться', e:{boyars:-9,army:4,people:5}, w:2, c:'Откупились. Татары ушли и обещали вернуться.'},
+  {n:'Оставить как есть', e:{people:-13,army:-6}, w:1, c:'Не сделано ничего. Сёла сгорели.'}
+ ]},
+
+{id:'kolokol', ch:'monah', year:1603, t:'Колокол',
+ text:'Новгородский колокол, что били за вече, лежит у нас без языка. Старики приходят на него смотреть.',
+ opts:[
+  {n:'Вернуть Новгороду', e:{people:11,boyars:-7}, w:2, c:'Колокол вернулся. Новгород звонил всю ночь.'},
+  {n:'Перелить в пушки', e:{army:11,people:-11}, w:2, c:'Колокол стал пушками. Пушки стреляют громче.'},
+  {n:'Оставить как есть', e:{people:-4,church:-4}, w:2, c:'Колокол лежит. Старики всё ещё приходят.'}
+ ]},
+
+{id:'pravda', ch:'jurodivy', year:1609, t:'Правда',
+ text:'Я скажу при всех: ты добрый. А потом скажу: добрый — не значит умный. Бить будешь?',
+ opts:[
+  {n:'Помиловать', e:{people:9,boyars:-6,church:3}, w:3, c:'Юродивого не тронули. Площадь засмеялась и запомнила.'},
+  {n:'Высечь', e:{people:-9,army:5}, w:1, c:'Юродивого высекли. Площадь замолчала.'},
+  {n:'Взять во дворец', e:{people:4,church:-7,boyars:-8}, w:2, c:'Юродивый живёт во дворце. Говорит громче прежнего.'}
+ ]},
+
+{id:'letopis', ch:'monah', year:1613, t:'Последний лист',
+ text:'Последняя страница. Что мне написать о тебе, государь? Я напишу как было — так интереснее.',
+ opts:[
+  {n:'Как было', e:{people:7,church:7,boyars:-5}, w:3, c:'Написано как было. Читать будут триста лет.'},
+  {n:'Как надо', e:{boyars:7,church:5,people:-7}, w:1, c:'Написано как надо. Проверить некому.'},
+  {n:'Ничего не писать', e:{church:-9,people:-4}, w:2, c:'Лист оставлен чистым. Чистый лист — тоже приговор.'}
+ ]}
+];
+
+const DEATH = {
+  people_low:['Толпа выволокла тебя на Красную площадь','и била, пока не перестало быть слышно колоколов. В летописи написали: «убиен бысть».'],
+  people_high:['Народ полюбил тебя слишком','и объявил святым. Бояре испугались и заперли тебя в монастыре — молиться.'],
+  boyars_low:['Бояре перестали кланяться','сначала на словах, потом в спину. Через месяц тебя нашли в постели с холодными руками.'],
+  boyars_high:['Дума правила за тебя','и ты подписывал не читая. Последней бумагой было отречение — почерк не твой.'],
+  church_low:['Тебя отлучили от церкви','и колокола замолчали, когда ты шёл по улице. Мёртвого тебя не отпевали.'],
+  church_high:['Патриарх стал царём','а тебе оставили келью, свечу и право молчать. Ты был ещё жив — в летописи этого не заметили.'],
+  army_low:['Стрельцы разошлись по домам','и ворота открыли те, кому нечего было платить. Ты не успел даже спросить имена.'],
+  army_high:['Воеводы решили, что царь им больше не нужен','они знали, как это делается: их деды делали это с двумя государями.']
+};
+
+const BOT_NAMES = ['Иван','Марфа','Гришка','Аксинья','Пётр','Дарья','Ерофей','Устинья','Савва','Прасковья','Кузьма','Аграфена'];
+
+/* ═══════════════ СОСТОЯНИЕ ═══════════════ */
+const $ = id => document.getElementById(id);
+const SEC = 30;            // секунд на голосование
+const SHOW = 7;            // секунд на гистограмму
+
+const G = {
+  sid:0,          // номер партии: таймеры старых партий самоуничтожаются
+  net:false, demo:false, phase:'lobby', round:0, idx:-1,
+  deck:[], card:null, opts:[], stats:{people:50,boyars:50,church:50,army:50},
+  votes:{}, players:[], bots:[], deadline:0, results:null, tie:false,
+  log:[], pending:[], final:null, ip:'', port:8000
+};
+
+/* ═══════════════ СЕТЬ ═══════════════ */
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)} : {});
+  return r.json();
+}
+
+async function netInit(){
+  try{
+    const st = await api('/api/state');
+    if(!st || typeof st.phase !== 'string') throw 0;
+    G.net = true;
+    const ip = await api('/api/ip').catch(()=>null);
+    if(ip){ G.ip = ip.ip; G.port = ip.port; }
+  }catch(e){ G.net = false; }
+}
+
+async function pushHost(){
+  if(!G.net) return;
+  try{
+    const card = G.phase === 'finale' && G.final
+      ? {ch:'Итог правления', year:G.final.year, text:G.final.text, t:G.final.title,
+         title:G.final.rank, cause:G.final.cause}
+      : (G.card ? {ch: G.card.chName, year:G.card.year, text:G.card.text, t:G.card.t} : null);
+    await api('/api/host', {
+      phase:G.phase, round:G.round,
+      card,
+      options: G.opts.map(o => ({n:o.n})),
+      stats: G.stats, deadline: G.deadline, results: G.results
+    });
+  }catch(e){}
+}
+
+let lastPoll = 0;
+async function poll(){
+  if(!G.net) return;
+  try{
+    const st = await api('/api/state');
+    G.players = st.players || [];
+    if(G.phase === 'voting' && st.phase === 'voting' && st.round === G.round){
+      const v = st.votes || {};
+      for(const pid in v){ if(!(pid in G.votes)) G.votes[pid] = v[pid]; }
+    }
+    renderPlayers();
+    renderBar();
+  }catch(e){}
+}
+
+/* ═══════════════ УТИЛИТЫ ═══════════════ */
+const now = () => Date.now()/1000;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); }
+function resetTimerFace(){
+  clearInterval(tickH);
+  $('timer').textContent = '—';
+  $('timer').classList.add('off'); $('timer').classList.remove('hot');
+  $('ring').style.strokeDashoffset = '226.2';
+  $('ring').parentElement.parentElement.classList.remove('hot');
+  $('tfill').style.width = '0%';
+  $('tfill').classList.remove('hot');
+  $('tlabel').textContent = 'таймер';
+  $('voteN').textContent = '0 / 0';
+  $('dots').innerHTML = ''; $('dots').dataset.key = '';
+}
+function plural(n,a,b,c){ const n10=n%10, n100=n%100;
+  if(n10===1 && n100!==11) return a;
+  if(n10>=2 && n10<=4 && (n100<10||n100>=20)) return b;
+  return c; }
+function toast(msg, ms=2200){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), ms);
+}
+
+/* ═══════════════ HUD ═══════════════ */
+function buildStats(){
+  $('stats').innerHTML = METERS.map(m=>`
+    <div class="stat" data-k="${m.key}">
+      <div class="top">${m.ic}<span class="lbl">${m.label}</span><span class="val">50</span><span class="d"></span></div>
+      <div class="track"><i style="width:50%"></i><b class="t25"></b><b class="t50"></b><b class="t75"></b></div>
+    </div>`).join('');
+}
+
+function renderStats(bumpKey){
+  METERS.forEach(m=>{
+    const el = $('stats').querySelector(`[data-k="${m.key}"]`);
+    const v = G.stats[m.key];
+    el.querySelector('.val').textContent = v;
+    el.querySelector('.track i').style.width = v + '%';
+    el.classList.toggle('low', v <= 20);
+    el.classList.toggle('high', v >= 80);
+    if(bumpKey === m.key){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  });
+}
+
+function renderPlayers(){
+  const nP = G.players.length || G.bots.length;
+  $('pcount').textContent = nP;
+  $('pword').textContent = plural(nP,'участник','участника','участников');
+  if(G.phase === 'lobby'){
+    $('lobbyCount').textContent = G.players.length;
+    const pl = $('plist');
+    const seen = new Set();
+    G.players.forEach(p=>{
+      seen.add(p.id);
+      let el = pl.querySelector(`[data-id="${p.id}"]`);
+      if(!el){
+        el = document.createElement('div');
+        el.className = 'pchip new';
+        el.dataset.id = p.id;
+        el.textContent = p.name;
+        pl.appendChild(el);
+        setTimeout(()=>el.classList.remove('new'), 700);
+      } else if(el.textContent !== p.name){
+        el.textContent = p.name;
+      }
+    });
+    [...pl.children].forEach(el=>{ if(!seen.has(el.dataset.id)) el.remove(); });
+    $('bPlay').disabled = G.players.length < 1;
+  }
+  renderDots();
+}
+
+function renderDots(){
+  const total = G.players.length || G.bots.length;
+  const voted = Object.keys(G.votes).length;
+  const n = Math.min(total, 24);
+  const on = Math.round(voted/Math.max(1,total)*n);
+  const key = n + ':' + on;
+  if($('dots').dataset.key === key) return;
+  $('dots').dataset.key = key;
+  let h = '';
+  for(let i=0;i<n;i++) h += `<i class="${i < on ? 'on':''}"></i>`;
+  $('dots').innerHTML = h;
+}
+
+function renderBar(){
+  const total = G.players.length || G.bots.length;
+  const voted = Object.keys(G.votes).length;
+  $('voteN').textContent = `${voted} / ${total}`;
+  if(G.phase === 'voting') $('barHint').textContent = (voted >= total && total > 0 ? 'все проголосовали' : 'идёт голосование') + ' · раунд ' + G.round;
+}
+
+/* ═══════════════ КАРТА ═══════════════ */
+function charOf(card){
+  const c = CHARS[card.ch] || CHARS.gonets;
+  return {n:c.n, r:c.r, ic:c.ic};
+}
+
+function renderCard(card){
+  const c = charOf(card);
+  card.chName = c.n + ' · ' + c.r;
+  G.card = card;
+  $('cArt').innerHTML = ART[c.ic] || ART.crown;
+  $('cName').textContent = c.n;
+  $('cRole').textContent = c.r;
+  $('cText').textContent = card.text;
+  $('qTitle').textContent = card.t;
+  $('cYear').textContent = card.year;
+  $('hudSub').textContent = card.year + ' · Москва';
+  $('opts').innerHTML = card.opts.map((o,i)=>`
+    <div class="opt" data-i="${i}">
+      <div class="fill"></div>
+      <div class="k">${'АБВГ'[i]||i+1}</div>
+      <div class="n">${o.n}</div>
+      <div class="pct"></div>
+      <div class="cnt"></div>
+    </div>`).join('');
+  G.opts = card.opts;
+  G.tie = false;
+}
+
+/* ═══════════════ ТАЙМЕР ═══════════════ */
+let tickH = null;
+function startTimer(){
+  clearInterval(tickH);
+  tickH = setInterval(()=>{
+    if(G.phase !== 'voting'){ return; }
+    const left = G.deadline - now();
+    const t = Math.max(0, Math.ceil(left));
+    $('timer').textContent = String(t).padStart(2,'0');
+    $('timer').classList.toggle('hot', left <= 8);
+    $('ring').parentElement.parentElement.classList.toggle('hot', left <= 8);
+    $('ring').style.strokeDashoffset = (226.2 * (1 - Math.max(0, Math.min(1, left/SEC)))).toFixed(1);
+    $('tfill').style.width = Math.max(0, Math.min(100, left / SEC * 100)) + '%';
+    $('tfill').classList.toggle('hot', left <= 8);
+    if(left <= 0) closeVoting();
+    else if(allVoted()) closeVoting();
+  }, 200);
+}
+
+function allVoted(){
+  const total = G.players.length || G.bots.length;
+  return total > 0 && Object.keys(G.votes).length >= total;
+}
+
+/* ═══════════════ ХОД ═══════════════ */
+function nextCard(){
+  G.idx++;
+  // отложенные карты (слухи)
+  const due = G.pending.findIndex(p => p.at <= G.round + 1);
+  let card;
+  if(due >= 0){
+    const id = G.pending[due].id; G.pending.splice(due,1);
+    card = CARDS.find(c=>c.id===id);
+  }
+  if(!card){
+    if(G.idx >= G.deck.length) return finale(true);
+    card = G.deck[G.idx];
+  }
+  G.round++;
+  G.card = card;
+  G.votes = {};
+  G.results = null;
+  G.phase = 'voting';
+  G.deadline = now() + SEC;
+  G.demoBots = (G.players.length === 0);
+
+  show('s-game');
+  renderCard(card);
+  renderStats();
+  renderBar();
+  renderDots();
+  $('timer').classList.remove('off','hot');
+  $('tfill').classList.remove('hot');
+  $('ring').style.strokeDashoffset = '0';
+  $('ring').parentElement.parentElement.classList.remove('hot');
+  $('tlabel').textContent = 'секунд';
+  $('cRound').textContent = 'Раунд ' + G.round;
+  $('timer').textContent = SEC;
+  $('tfill').style.width = '100%';
+  $('barHint').textContent = 'идёт голосование';
+  startTimer();
+  pushHost();
+  scheduleBots();
+}
+
+function scheduleBots(){
+  const total = G.players.length;
+  if(total > 0) return;               // есть живые — боты не нужны
+  const pool = G.bots;
+  const weights = G.opts.map(o => o.w || 1);
+  pool.forEach((b, i) => {
+    const delay = 1200 + Math.random() * (SEC*1000 - 4000);
+    setTimeout(()=>{
+      if(G.phase !== 'voting') return;
+      if(b.id in G.votes) return;
+      // взвешенный случайный выбор
+      const sum = weights.reduce((a,c)=>a+c,0);
+      let r = Math.random()*sum, pick = 0;
+      for(let k=0;k<weights.length;k++){ r -= weights[k]; if(r <= 0){ pick = k; break; } }
+      G.votes[b.id] = pick;
+      renderBar(); renderDots();
+    }, delay);
+  });
+}
+
+function closeVoting(){
+  if(G.phase !== 'voting') return;
+  clearInterval(tickH);
+  G.phase = 'results';
+  const sid = G.sid;
+  const counts = G.opts.map(()=>0);
+  let total = 0;
+  for(const pid in G.votes){
+    const c = G.votes[pid];
+    if(counts[c] !== undefined){ counts[c]++; total++; }
+  }
+  const max = Math.max(...counts);
+  let winners = counts.map((c,i)=>c===max?i:-1).filter(i=>i>=0);
+  // если никто не голосовал — это не ничья, решаем сами
+  if(total === 0){ winners = [Math.floor(Math.random()*counts.length)]; }
+  const tie = total > 0 && winners.length > 1;
+  G.results = {counts, total, win: winners[0], tie, winners};
+  G.tie = tie;
+
+  $('timer').textContent = '✓';
+  $('tlabel').textContent = 'решено';
+  $('timer').classList.remove('hot');
+  $('timer').classList.add('off');
+  $('ring').style.strokeDashoffset = '226.2';
+  $('ring').parentElement.parentElement.classList.remove('hot');
+  $('tfill').style.width = '0%';
+
+  paintHistogram();
+  pushHost();
+
+  if(tie){
+    $('barHint').textContent = 'ничья — бросаем монету';
+    flipCoin();
+  } else {
+    $('barHint').textContent = total === 0
+      ? 'зал промолчал — решено само'
+      : 'принято · ' + counts[winners[0]] + ' из ' + total;
+    G._adv = setTimeout(()=>{ if(sid === G.sid) advance(); }, (total === 0 ? 3 : SHOW)*1000);
+  }
+}
+
+function paintHistogram(){
+  const r = G.results;
+  const total = Math.max(1, r.total);
+  [...$('opts').children].forEach((el,i)=>{
+    const n = r.counts[i] || 0;
+    const pct = Math.round(n/total*100);
+    el.querySelector('.fill').style.width = (r.total ? pct : 0) + '%';
+    el.querySelector('.cnt').textContent = n;
+    el.querySelector('.cnt').style.opacity = 1;
+    el.querySelector('.cnt').style.transform = 'none';
+    el.querySelector('.pct').textContent = r.total ? pct + '%' : '';
+    el.querySelector('.pct').style.opacity = 1;
+    el.classList.toggle('win', i === r.win);
+    el.classList.toggle('dim', r.total > 0 && i !== r.win);
+    el.classList.remove('tie');
+    el.onclick = null;
+  });
+}
+
+/* гурт монеты: 56 полосок, собранных в цилиндр */
+function buildRim(){
+  const rim = $('rim');
+  if(!rim || rim.dataset.built) return;
+  const N = 64, R = 120, T = 23, W = 2*Math.PI*R/N + 1.6;
+  let h = '';
+  for(let i=0;i<N;i++){
+    const a = (i*360/N).toFixed(2);
+    h += `<i style="width:${W.toFixed(2)}px;height:${T}px;left:${(-W/2).toFixed(2)}px;top:${-T/2}px;` +
+         `transform:rotateZ(${a}deg) translateY(${-R}px) rotateX(90deg)"></i>`;
+  }
+  rim.innerHTML = h;
+  rim.dataset.built = '1';
+}
+
+/* ничья решается монетой — это видно всему залу */
+function flipCoin(){
+  const sid = G.sid;
+  const winners = G.results.winners.slice();
+  const win = winners[Math.floor(Math.random()*winners.length)];
+
+  G.phase = 'coin';
+  pushHost();
+  buildRim();
+
+  const ov = $('coinov'), toss = $('toss'), coin = $('coin'), res = $('coinres'),
+        txt = $('cointxt'), sh = $('coinshadow');
+  ov.classList.add('on');
+  res.classList.remove('on');
+  res.innerHTML = '';
+  txt.textContent = 'Ничья · монета решает';
+
+  const back = Math.random() < .5;
+  const turns = 4 + Math.floor(Math.random()*3);
+  const end = turns*360 + (back ? 180 : 0);
+  const D = 2900;
+  const drift = (Math.random() < .5 ? -1 : 1) * (14 + Math.random()*16);
+
+  toss.animate([
+    {transform:'translate3d(0,0,0)',                              offset:0},
+    {transform:`translate3d(${drift*.35}px, -110px, -90px)`,      offset:.10, easing:'ease-out'},
+    {transform:`translate3d(${drift*.85}px, -250px, -230px)`,     offset:.30, easing:'ease-in-out'},
+    {transform:`translate3d(${drift}px, 0px, 0px)`,               offset:.60, easing:'cubic-bezier(.5,0,.9,.5)'},
+    {transform:`translate3d(${drift*.97}px, -62px, -40px)`,       offset:.70, easing:'ease-out'},
+    {transform:`translate3d(${drift*.94}px, 0px, 0px)`,           offset:.79, easing:'cubic-bezier(.5,0,.9,.5)'},
+    {transform:`translate3d(${drift*.92}px, -20px, -12px)`,       offset:.85, easing:'ease-out'},
+    {transform:`translate3d(${drift*.91}px, 0px, 0px)`,           offset:.90, easing:'ease-in'},
+    {transform:`translate3d(${drift*.91}px, 0px, 0px)`,           offset:1}
+  ], {duration:D, fill:'forwards'});
+
+  // финальный наклон: монета ложится чуть под углом, чтобы был виден гурт
+  const rest = `rotateX(${end + 34}deg) rotateZ(8deg)`;
+
+  coin.animate([
+    {transform:'rotateX(0deg) rotateZ(0deg)',                       offset:0},
+    {transform:`rotateX(${Math.round(end*.62)}deg) rotateZ(-5deg)`, offset:.42},
+    {transform:`rotateX(${end-46}deg) rotateZ(3deg)`,               offset:.60, easing:'ease-out'},
+    {transform:`rotateX(${end+34}deg) rotateZ(8deg)`,               offset:.66, easing:'cubic-bezier(.2,1.6,.4,1)'},
+    {transform:`rotateX(${end+28}deg) rotateZ(5deg)`,               offset:.73},
+    {transform:`rotateX(${end+37}deg) rotateZ(9.5deg)`,             offset:.79},
+    {transform:`rotateX(${end+32}deg) rotateZ(7deg)`,               offset:.86},
+    {transform:`rotateX(${end+34}deg) rotateZ(8deg)`,               offset:.93},
+    {transform:rest,                                                offset:1}
+  ], {duration:D, fill:'forwards'});
+
+  // тень: чем выше монета, тем шире и бледнее
+  sh.animate([
+    {transform:'scale(1)',   opacity:.95, offset:0},
+    {transform:'scale(.34)', opacity:.12, offset:.30},
+    {transform:'scale(1.08)',opacity:1,   offset:.60},
+    {transform:'scale(.70)', opacity:.42, offset:.70},
+    {transform:'scale(1.04)',opacity:1,   offset:.79},
+    {transform:'scale(.88)', opacity:.66, offset:.85},
+    {transform:'scale(1)',   opacity:.95, offset:1}
+  ], {duration:D, fill:'forwards'});
+
+  setTimeout(()=>{
+    if(sid !== G.sid) return;
+    txt.textContent = 'Выпало';
+    res.innerHTML = `<b>${'АБВГ'[win] || win+1}</b> — ${G.opts[win].n}`;
+    res.classList.add('on');
+  }, D + 120);
+
+  setTimeout(()=>{
+    if(sid !== G.sid) return;
+    ov.classList.remove('on');
+    G.tie = false;
+    G.results.win = win;
+    G.results.tie = false;
+    G.phase = 'results';
+    paintHistogram();
+    $('barHint').textContent = 'монета решила · ' + G.results.counts[win] + ' из ' + G.results.total;
+    pushHost();
+    G._adv = setTimeout(()=>{ if(sid === G.sid) advance(); }, SHOW*1000);
+  }, D + 2500);
+}
+
+function advance(){
+  if(G.phase !== 'results') return;
+  clearTimeout(G._adv);
+  const win = G.results.win;
+  const opt = G.opts[win];
+  apply(opt);
+  if(checkDeath()) return;
+  nextCard();
+}
+
+function apply(opt){
+  METERS.forEach(m=>{
+    const d = (opt.e && opt.e[m.key]) || 0;
+    if(!d) return;
+    G.stats[m.key] = Math.max(0, Math.min(100, G.stats[m.key] + d));
+    renderStats(m.key);
+    const el = $('stats').querySelector(`[data-k="${m.key}"] .d`);
+    if(el){
+      el.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
+      el.className = 'd on ' + (d > 0 ? 'up' : 'down');
+      clearTimeout(el._h);
+      el._h = setTimeout(()=>{ el.className = 'd ' + (d > 0 ? 'up' : 'down'); }, 2600);
+    }
+  });
+  G.log.push({year:G.card.year, text:opt.c});
+  if(opt.sched){ G.pending.push({id:opt.sched[0], at:G.round + opt.sched[1]}); }
+}
+
+function checkDeath(){
+  const m = METERS.find(x => G.stats[x.key] <= 0 || G.stats[x.key] >= 100);
+  if(!m) return false;
+  const high = G.stats[m.key] >= 100;
+  finale(false, m.key, high);
+  return true;
+}
+
+/* ═══════════════ ФИНАЛ ═══════════════ */
+function finale(win, key, high){
+  G.phase = 'finale';
+  G.sid++;
+  clearInterval(tickH);
+  clearTimeout(G._adv);
+  const avg = METERS.reduce((a,m)=>a+G.stats[m.key],0)/4;
+  const spread = Math.max(...METERS.map(m=>G.stats[m.key])) - Math.min(...METERS.map(m=>G.stats[m.key]));
+
+  let kick, title, cause, text, rank;
+  if(win === null){
+    kick = (G.card ? G.card.year : 1613) + ' · Москва';
+    title = 'Правление прервано';
+    cause = 'Игра остановлена досрочно';
+    text = 'Государь встал и ушёл, не дождавшись конца. В летописи на этом месте оставлена клякса.';
+  } else if(win){
+    kick = '1613 · Москва';
+    title = 'Смута кончилась';
+    cause = 'Ты удержал трон';
+    text = 'Пятнадцать лет — дольше, чем любой из твоих соперников. О тебе будут спорить триста лет.';
+  } else {
+    const d = DEATH[key + (high ? '_high' : '_low')];
+    kick = G.card ? G.card.year + ' · Москва' : '· Москва';
+    title = 'Правление кончилось';
+    cause = d[0];
+    text = d[1];
+  }
+  if(win && spread < 26) rank = 'Государь, которого хватило всем';
+  else if(win) rank = 'Государь, который выстоял';
+  else if(G.stats.army >= 70) rank = 'Царь-воин';
+  else if(G.stats.church >= 70) rank = 'Царь-богомолец';
+  else if(G.stats.people >= 70) rank = 'Царь-батюшка';
+  else if(G.stats.boyars >= 70) rank = 'Царь при боярах';
+  else rank = 'Тихий государь';
+
+  G.final = {title, cause, text, rank, year: (G.card ? G.card.year : 1613)};
+
+  $('fKick').textContent = kick;
+  $('fTitle').textContent = title;
+  $('fCause').textContent = cause;
+  $('fText').textContent = text;
+  $('fRank').textContent = '«' + rank + '»';
+  $('fChron').innerHTML = G.log.slice(-12).map(l=>`<div>${l.year} — ${l.text}</div>`).join('');
+
+  $('coinov').classList.remove('on');
+  show('s-final');
+  pushHost();
+}
+
+/* ═══════════════ ДОСРОЧНЫЙ ВЫХОД ═══════════════ */
+let endArm = null;
+function askEnd(){
+  if(G.phase === 'lobby' || G.phase === 'finale'){ enterLobby(); return; }
+  const b = $('bEnd');
+  if(b.classList.contains('arm')){
+    clearTimeout(endArm);
+    b.classList.remove('arm');
+    b.textContent = 'Завершить';
+    finale(null);
+    return;
+  }
+  b.classList.add('arm');
+  b.textContent = 'Точно?';
+  endArm = setTimeout(()=>{ b.classList.remove('arm'); b.textContent = 'Завершить'; }, 3000);
+}
+
+/* ═══════════════ СТАРТ / ЛОББИ ═══════════════ */
+function resetGame(){
+  G.sid++;
+  clearInterval(tickH); clearTimeout(G._adv);
+  G.stats = {people:50,boyars:50,church:50,army:50};
+  G.log = []; G.pending = []; G.round = 0; G.idx = -1; G.votes = {}; G.results = null;
+  G.final = null; G.tie = false;
+  $('coinov').classList.remove('on');
+  $('bEnd').classList.remove('arm'); $('bEnd').textContent = 'Завершить';
+  G.deck = shuffle(CARDS.filter(c=>c.id!=='uglich' || true));
+  // первая карта — собор
+  const i = G.deck.findIndex(c=>c.id==='sobor');
+  if(i > 0){ const [c] = G.deck.splice(i,1); G.deck.unshift(c); }
+  // убираем «последний лист» из середины — он должен идти последним
+  const j = G.deck.findIndex(c=>c.id==='letopis');
+  if(j >= 0){ const [c] = G.deck.splice(j,1); G.deck.push(c); }
+  renderStats();
+}
+
+function startDemo(){
+  G.players = [];
+  G.bots = BOT_NAMES.slice(0, 10).map((n,i)=>({id:'bot'+i, name:n}));
+  G.demo = true;
+  resetGame();
+  if(G.net) api('/api/host', {reset:true});
+  nextCard();
+}
+
+function startGame(){
+  if(G.players.length < 1){ startDemo(); return; }
+  G.bots = [];
+  resetGame();
+  if(G.net) api('/api/host', {reset:true});
+  nextCard();
+}
+
+/* ═══════════════ ЛОББИ ═══════════════ */
+async function enterLobby(){
+  G.sid++;
+  clearInterval(tickH); clearTimeout(G._adv);
+  resetTimerFace();
+  show('s-lobby');
+  G.phase = 'lobby';
+  pushHost();
+  const url = G.net ? `http://${G.ip}:${G.port}/play` : '— сервер не запущен —';
+  $('joinUrl').textContent = url;
+  if(G.net){
+    $('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=0&data=' +
+                  encodeURIComponent(`http://${G.ip}:${G.port}/play`);
+    $('qr').onerror = () => { $('qrBox').style.display='none'; };
+    $('lobNote').innerHTML = 'Телефоны — в той же Wi-Fi сети. Отсканируйте код или введите адрес.<br>' +
+      'Сервер запущен, участники подключаются сами.';
+  } else {
+    $('qrBox').style.display = 'none';
+    $('lobNote').innerHTML = 'Сервер не запущен — доступен только <b>демо-режим с ботами</b>.<br>' +
+      'Чтобы играть с залом, запустите <b>start.bat</b> в папке игры.';
+  }
+  renderPlayers();
+}
+
+/* ═══════════════ СОБЫТИЯ ═══════════════ */
+$('bStart').onclick = () => { enterLobby(); };
+$('bPlay').onclick = () => { startGame(); };
+$('bDemo').onclick = () => { startDemo(); };
+$('bAgain').onclick = () => { enterLobby(); };
+$('bEnd').onclick = askEnd;
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'f' || e.key === 'F'){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  if(e.key === ' ' || e.key === 'Enter'){
+    if(G.phase === 'results' && !G.tie) { e.preventDefault(); advance(); }
+  }
+  if(e.key === 'Escape'){ askEnd(); }
+});
+
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  document.documentElement.style.setProperty('--s', s);
+}
+addEventListener('resize', fit);
+
+/* ═══════════════ ЗАПУСК ═══════════════ */
+(async function(){
+  fit();
+  buildStats();
+  buildRim();
+  renderStats();
+  await netInit();
+  if(G.net){
+    G.players = (await api('/api/state')).players || [];
+    setInterval(poll, 500);
+    poll();
+  } else {
+    $('lobNote') && null;
+  }
+})();
+</script>
+</body>
+</html>
