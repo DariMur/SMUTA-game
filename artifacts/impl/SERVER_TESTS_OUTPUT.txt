@@ -1,0 +1,32 @@
+test_decode_40char_url (test_projector_server.QrDecodeTest.test_decode_40char_url) ... ok
+test_decode_80char_url (test_projector_server.QrDecodeTest.test_decode_80char_url) ... ok
+test_decode_long_v10 (test_projector_server.QrDecodeTest.test_decode_long_v10) ... ok
+test_decode_short_url (test_projector_server.QrDecodeTest.test_decode_short_url) ... ok
+test_decode_utf8 (test_projector_server.QrDecodeTest.test_decode_utf8) ... ok
+test_matrix_size_and_finders (test_projector_server.QrEncoderTest.test_matrix_size_and_finders) ... ok
+test_rs_codeword_syndromes (test_projector_server.QrEncoderTest.test_rs_codeword_syndromes) ... ok
+test_svg_quiet_zone (test_projector_server.QrEncoderTest.test_svg_quiet_zone) ... ok
+test_version_selection (test_projector_server.QrEncoderTest.test_version_selection) ... ok
+test_api_ip (test_projector_server.ServerTest.test_api_ip) ... ok
+test_duplicate_vote_rejected_and_unchanged (test_projector_server.ServerTest.test_duplicate_vote_rejected_and_unchanged) ... /home/dima/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 409: 'Conflict'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
+test_host_story_consequence_final_roundtrip (test_projector_server.ServerTest.test_host_story_consequence_final_roundtrip) ... ok
+test_my_vote_in_state (test_projector_server.ServerTest.test_my_vote_in_state) ... ok
+test_phases_intro_consequence_accepted (test_projector_server.ServerTest.test_phases_intro_consequence_accepted) ... ok
+test_qr_svg_endpoint (test_projector_server.ServerTest.test_qr_svg_endpoint) ... ok
+test_qr_svg_no_data_400 (test_projector_server.ServerTest.test_qr_svg_no_data_400) ... /home/dima/.hermes/tools/python-3.14.7+20260901-linux-x64/lib/python3.14/tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 400: 'Bad Request'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
+test_qr_svg_too_long_400 (test_projector_server.ServerTest.test_qr_svg_too_long_400) ... ok
+test_register_and_vote (test_projector_server.ServerTest.test_register_and_vote) ... ok
+test_reset_participants_keeps_game_state (test_projector_server.ServerTest.test_reset_participants_keeps_game_state) ... ok
+test_second_player_vote_ok (test_projector_server.ServerTest.test_second_player_vote_ok) ... ok
+test_static_svg_content_type (test_projector_server.ServerTest.test_static_svg_content_type) ... ok
+test_vote_new_round_allowed_after_change (test_projector_server.ServerTest.test_vote_new_round_allowed_after_change) ... ok
+test_voting_phase_creates_round_basket (test_projector_server.ServerTest.test_voting_phase_creates_round_basket) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 8.597s
+
+OK

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- городские ворота -->
+  <path d="M96 168 V60 H176 V168"/>
+  <path d="M96 60 L136 34 L176 60"/>
+  <path d="M136 34 V20"/>
+  <path d="M128 26 H144"/>
+  <path d="M116 168 V116 Q136 98 156 116 V168"/>
+  <path d="M136 104 V168"/>
+  <path d="M104 74 H116 M156 74 H168"/>
+  <!-- самозванец перед воротами -->
+  <circle cx="52" cy="82" r="11"/>
+  <!-- венец на голове -->
+  <path d="M42 72 L44 60 L50 67 L52 56 L54 67 L60 60 L62 72"/>
+  <!-- плащ и стан -->
+  <path d="M52 93 V132"/>
+  <path d="M40 100 Q52 92 64 100 L68 148 H36 Z"/>
+  <path d="M44 148 L42 168 M60 148 L62 168"/>
+  <!-- протянутая рука с обещанием -->
+  <path d="M64 104 Q80 100 88 92"/>
+  <circle cx="90" cy="90" r="3"/>
+  <!-- земля -->
+  <path d="M18 172 H182" stroke-dasharray="7 9"/>
+</svg>

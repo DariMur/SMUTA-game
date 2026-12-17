@@ -1,0 +1,26 @@
+[OK] len=29 version=2 size=264x264
+  sent: http://192.168.1.42:8000/play
+  zbar: 'http://192.168.1.42:8000/play' (rc=0) stderr='Name Error (Connection ":1.297" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+[OK] len=50 version=3 size=296x296
+  sent: http://192.168.100.217:8000/play?src=qr&room=smuta
+  zbar: 'http://192.168.100.217:8000/play?src=qr&room=smuta' (rc=0) stderr='Name Error (Connection ":1.298" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+[OK] len=76 version=4 size=328x328
+  sent: http://192.168.100.217:8000/play?src=projector-qr&session=smuta-2026&lang=ru
+  zbar: 'http://192.168.100.217:8000/play?src=projector-qr&session=smuta-2026&lang=ru' (rc=0) stderr='Name Error (Connection ":1.299" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+[OK] len=84 version=5 size=360x360
+  sent: http://192.168.100.217:8000/play?src=projector-qr&session=smuta-2026&lang=ru&round=5
+  zbar: 'http://192.168.100.217:8000/play?src=projector-qr&session=smuta-2026&lang=ru&round=5' (rc=0) stderr='Name Error (Connection ":1.300" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+[OK] len=200 version=9 size=488x488
+  sent: https://example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  zbar: 'https://example.org/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' (rc=0) stderr='Name Error (Connection ":1.301" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+[OK] len=25 version=2 size=264x264
+  sent: http://10.0.0.5:8000/play
+  zbar: 'http://10.0.0.5:8000/play' (rc=0) stderr='Name Error (Connection ":1.302" is not allowed to own the service "org.linuxtv.Zbar" due to security policies in the configuration file)'
+  byte-equal: True
+
+ИТОГ: 6/6 декодировано байт-в-байт через zbarimg (libzbar 0.23.93)

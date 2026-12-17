@@ -19,6 +19,8 @@ import webbrowser
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
+from projector_qr import qr_svg
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -29,13 +31,16 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 LOCK = threading.Lock()
 
 DB = {
-    "phase": "lobby",       # lobby | voting | results | finale
+    "phase": "lobby",       # lobby | intro | voting | coin | results | consequence | finale
     "round": 0,
     "card": None,           # {ch, year, t, text}
     "options": [],          # [{n}]
     "stats": {},            # {people, boyars, church, army}
     "deadline": 0,          # unix ts
     "results": None,        # {counts:[], total:int, win:int}
+    "story": None,          # произвольный JSON: сюжетный контекст раунда
+    "consequence": None,    # произвольный JSON: карточка последствий
+    "final": None,          # произвольный JSON: финал/эпилог
     "rev": 0,
     "players": {},          # pid -> {"name": str, "t": ts}
     "votes": {},            # "round" -> {pid: choice}
@@ -57,6 +62,16 @@ def lan_ip() -> str:
 
 
 class Handler(SimpleHTTPRequestHandler):
+    # корректный Content-Type для статики (assets/projector/*.svg и др.)
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".svg": "image/svg+xml",
+        ".js": "text/javascript",
+        ".mjs": "text/javascript",
+        ".css": "text/css",
+        ".json": "application/json",
+    }
+
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
@@ -94,7 +109,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self._send(404, "не найдено".encode("utf-8"), "text/plain; charset=utf-8")
         with open(path, "rb") as f:
             data = f.read()
-        ctype = "text/html; charset=utf-8" if name.endswith(".html") else "application/octet-stream"
+        if name.endswith(".html"):
+            ctype = "text/html; charset=utf-8"
+        elif name.endswith(".svg"):
+            ctype = "image/svg+xml"
+        else:
+            ctype = "application/octet-stream"
         self._send(200, data, ctype)
 
     # ── GET ──────────────────────────────────────────────────────
@@ -125,6 +145,9 @@ class Handler(SimpleHTTPRequestHandler):
                     "stats": DB["stats"],
                     "deadline": DB["deadline"],
                     "results": DB["results"],
+                    "story": DB["story"],
+                    "consequence": DB["consequence"],
+                    "final": DB["final"],
                     "rev": DB["rev"],
                     "players": players,
                     "votes": votes,
@@ -134,6 +157,18 @@ class Handler(SimpleHTTPRequestHandler):
 
         if p == "/api/ip":
             return self._json({"ip": lan_ip(), "port": self.server.server_address[1]})
+
+        if p == "/api/qr.svg":
+            data = (q.get("data") or [""])[0]
+            if not data:
+                return self._send(400, "нет параметра data".encode("utf-8"),
+                                  "text/plain; charset=utf-8")
+            try:
+                svg = qr_svg(data)
+            except ValueError:
+                return self._send(400, "data слишком длинная для QR".encode("utf-8"),
+                                  "text/plain; charset=utf-8")
+            return self._send(200, svg.encode("utf-8"), "image/svg+xml")
 
         return super().do_GET()
 
@@ -167,6 +202,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({"ok": False, "err": "голосование закрыто"}, 409)
                 if not isinstance(choice, int) or not (0 <= choice < len(DB["options"])):
                     return self._json({"ok": False, "err": "неверный вариант"}, 400)
+                if pid in DB["votes"].get(rnd, {}):
+                    return self._json({"ok": False, "err": "голос уже принят"}, 409)
                 DB["votes"].setdefault(rnd, {})[pid] = choice
                 DB["players"][pid]["t"] = time.time()
                 DB["rev"] += 1
@@ -177,7 +214,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if data.get("reset"):
                     DB["votes"] = {}
                     DB["results"] = None
-                for k in ("phase", "round", "card", "options", "stats", "deadline", "results"):
+                for k in ("phase", "round", "card", "options", "stats", "deadline",
+                          "results", "story", "consequence", "final"):
                     if k in data:
                         DB[k] = data[k]
                 if "phase" in data and data["phase"] == "voting":
@@ -199,6 +237,15 @@ class Handler(SimpleHTTPRequestHandler):
                 DB["results"] = None
                 DB["votes"] = {}
                 DB["players"] = {}
+                DB["rev"] += 1
+            return self._json({"ok": True})
+
+        if p == "/api/reset_participants":
+            # только участники и их голоса; ход игры (phase/round/card/stats/
+            # story/consequence/final) не трогаем
+            with LOCK:
+                DB["players"] = {}
+                DB["votes"] = {}
                 DB["rev"] += 1
             return self._json({"ok": True})
 
