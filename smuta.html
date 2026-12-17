@@ -21,30 +21,32 @@
     box-shadow:inset 0 0 260px 70px rgba(0,0,0,.9)}
 
   /* ══════ HUD ══════ */
-  .hud{position:absolute;top:0;left:0;right:0;height:122px;padding:0 40px;z-index:6;
-       display:flex;align-items:center;justify-content:space-between;gap:20px;
+  /* HUD перестроен: показатели растянуты на всю свободную ширину и укрупнены,
+     brand компактный, служебные контролы — компактная группа справа (.ctrl). */
+  .hud{position:absolute;top:0;left:0;right:0;height:146px;padding:0 28px;z-index:6;
+       display:flex;align-items:center;justify-content:space-between;gap:18px;
        border-bottom:1px solid rgba(200,155,74,.16);background:rgba(8,6,5,.55)}
-  .brand{display:flex;flex-direction:column;gap:6px;min-width:150px}
-  .brand b{font-size:25px;font-weight:500;letter-spacing:.3em}
-  .brand i{font-style:normal;font-size:11px;letter-spacing:.2em;color:#8a7a60;text-transform:uppercase}
+  .brand{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+  .brand b{font-size:22px;font-weight:500;letter-spacing:.22em}
+  .brand i{font-style:normal;font-size:10px;letter-spacing:.14em;color:#8a7a60;text-transform:uppercase}
 
-  .stats{display:flex;gap:16px;flex:1;justify-content:center;min-width:0}
-  .stat{width:158px;flex:0 1 158px;min-width:120px}
-  .stat .top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
-  .stat svg{width:21px;height:21px;stroke:#c9b99b;fill:none;stroke-width:1.6;
-            stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:all .3s;flex:0 0 auto}
-  .stat .lbl{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a7a60;flex:1;white-space:nowrap}
-  .stat .val{font-size:18px;color:#c9b99b;font-variant-numeric:tabular-nums}
-  .stat .d{font-size:13px;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(4px);
+  .stats{display:flex;gap:18px;flex:1;min-width:0}
+  .stat{flex:1 1 0;min-width:0}
+  .stat .top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .stat svg{width:30px;height:30px;stroke:#c9b99b;fill:none;stroke-width:1.6;
+           stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:all .3s;flex:0 0 auto}
+  .stat .lbl{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a7a60;flex:1;white-space:nowrap}
+  .stat .val{font-size:calc(32px*var(--fscale,1));line-height:1.1;color:#c9b99b;font-variant-numeric:tabular-nums}
+  .stat .d{font-size:15px;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(4px);
            transition:all .25s;margin-left:2px}
   .stat .d.on{opacity:1;transform:none}
   .stat .d.up{color:#8fb37a}
   .stat .d.down{color:#d9583f}
-  .stat .track{height:6px;background:rgba(233,220,192,.1);position:relative;overflow:hidden}
+  .stat .track{height:9px;background:rgba(233,220,192,.1);position:relative;overflow:hidden}
   .stat .track i{position:absolute;left:0;top:0;bottom:0;background:#c9b99b;transition:width .6s ease,background .4s}
   .stat .track b{position:absolute;top:0;bottom:0;width:1px;background:rgba(8,6,5,.55)}
   .stat .track .t45{left:45%}.stat .track .t70{left:70%}
-  .stat .st{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#7d6c52;margin-top:5px}
+  .stat .st{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#9a8a6a;margin-top:4px}
   /* U-08: критично <45 · средне 45–69 · высоко >=70 */
   .stat.crit svg{stroke:#d9583f;opacity:1}
   .stat.crit .val{color:#d9583f}
@@ -64,33 +66,35 @@
             transform:rotate(-3deg);border-radius:2px;background:rgba(179,58,43,.08)}
   .depstamp.on{display:block}
 
-  .hudr{display:flex;align-items:center;gap:16px;justify-content:flex-end}
-  .ppl{text-align:right;line-height:1.25}
-  .ppl b{font-size:26px;font-weight:500;color:#e9dcc0;font-variant-numeric:tabular-nums}
-  .ppl i{display:block;font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a7a60}
-  .tbox{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:100px}
-  .tbox i{font-style:normal;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#7d6c52}
-  .ring{position:relative;width:84px;height:84px}
-  .ring svg{position:absolute;inset:0;width:84px;height:84px}
+  .hudr{display:flex;align-items:center;gap:18px;justify-content:flex-end;flex:0 0 auto}
+  .ppl{text-align:right;line-height:1.2}
+  .ppl b{font-size:34px;font-weight:500;color:#e9dcc0;font-variant-numeric:tabular-nums}
+  .ppl i{display:block;font-style:normal;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a7a60}
+  .tbox{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:108px}
+  .tbox i{font-style:normal;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#7d6c52}
+  /* кольцо 108px: viewBox 84 масштабируется CSS-ом, dasharray 226.2 в JS не меняется */
+  .ring{position:relative;width:108px;height:108px}
+  .ring svg{position:absolute;inset:0;width:108px;height:108px}
   .ring .rbg{fill:none;stroke:rgba(233,220,192,.16);stroke-width:5}
   .ring .rfg{fill:none;stroke:#c89b4a;stroke-width:5;stroke-linecap:round;
              stroke-dasharray:226.2;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear,stroke .3s}
   .ring.hot .rfg{stroke:#b33a2b}
   .timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-         font-size:40px;font-variant-numeric:tabular-nums;color:#f0e5cd;line-height:1;transition:color .3s}
+         font-size:clamp(44px,calc(50px*var(--fscale,1)),64px);font-variant-numeric:tabular-nums;
+         color:#f0e5cd;line-height:1;transition:color .3s}
   .timer.hot{color:#b33a2b;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
   .timer.off{color:#5f5342}
 
   /* U-07: полноширинная полоса таймера */
-  .tline{position:absolute;top:122px;left:0;right:0;height:16px;background:rgba(233,220,192,.07);z-index:6}
+  .tline{position:absolute;top:146px;left:0;right:0;height:16px;background:rgba(233,220,192,.07);z-index:6}
   .tline i{position:absolute;left:0;top:0;bottom:0;width:0;
            background:linear-gradient(90deg,#5f7d4a,#8fb37a);transition:background .5s}
   .tline i.mid{background:linear-gradient(90deg,#8a6a2e,#c89b4a)}
   .tline i.hot{background:linear-gradient(90deg,#7e2418,#d9583f)}
 
   /* предупреждение о связи (P-02) */
-  .netwarn{position:absolute;top:150px;left:50%;transform:translateX(-50%);z-index:40;display:none;
+  .netwarn{position:absolute;top:166px;left:50%;transform:translateX(-50%);z-index:40;display:none;
            padding:14px 30px;border:1px solid #b33a2b;background:rgba(30,8,5,.95);
            color:#e0796a;font-size:17px;letter-spacing:.1em;text-transform:uppercase;text-align:center}
   .netwarn.on{display:block;animation:pulse 2s infinite}
@@ -121,7 +125,7 @@
   #s-title .btn{margin-top:56px}
 
   /* ЛОББИ */
-  #s-lobby{padding:160px 80px 60px;gap:60px}
+  #s-lobby{padding:176px 80px 60px;gap:60px}
   .lob-left{flex:0 0 620px;display:flex;flex-direction:column;justify-content:center;gap:26px}
   .lob-left .kick{font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:#8a7a60}
   .lob-left h2{font-size:46px;font-weight:500;letter-spacing:.06em;line-height:1.2}
@@ -150,7 +154,7 @@
 
   /* ВСТУПЛЕНИЕ (U-02) */
   #s-intro{flex-direction:column;align-items:center;justify-content:center;text-align:center;
-           padding:150px 160px 50px}
+           padding:166px 160px 50px}
   #s-intro .kick{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:#8a7a60;margin-bottom:26px}
   #s-intro h2{font-size:64px;font-weight:500;letter-spacing:.14em;margin-bottom:36px}
   #s-intro .rule{width:280px;height:1px;margin:0 0 36px;
@@ -160,7 +164,7 @@
   #s-intro .btn{margin-top:40px}
 
   /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06) */
-  #s-game{padding:156px 54px 32px;flex-direction:column;gap:18px}
+  #s-game{padding:172px 54px 32px;flex-direction:column;gap:18px}
   .qband{flex:0 0 auto;position:relative;padding:16px 44px 20px;
          border:1px solid rgba(200,155,74,.55);
          background:linear-gradient(100deg,rgba(200,155,74,.17),rgba(200,155,74,.05) 55%,rgba(179,58,43,.09));
@@ -197,13 +201,13 @@
 
   .col{flex:1;display:flex;flex-direction:column;min-width:0}
   .opts{display:flex;flex-direction:column;gap:14px;justify-content:center;flex:1;min-height:0}
-  .opt{position:relative;display:flex;align-items:center;gap:20px;padding:10px 26px;
+  .opt{position:relative;display:flex;align-items:center;gap:12px;padding:8px 16px;
        border:1px solid rgba(233,220,192,.2);background:rgba(233,220,192,.03);
        transition:border-color .2s,background .2s;overflow:hidden;
        flex:1 1 0;min-height:104px;max-height:210px}
-  .opt .k{flex:0 0 54px;height:54px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
-         display:flex;align-items:center;justify-content:center;font-size:21px;z-index:2;
-         transition:all .2s}
+  .opt .k{flex:0 0 44px;height:44px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
+        display:flex;align-items:center;justify-content:center;font-size:19px;z-index:2;
+        transition:all .2s}
   .opt .mid{flex:1;min-width:0;z-index:2}
   .opt .n{font-size:calc(24px*var(--fscale,1));line-height:1.25;color:#e4d7ba;transition:color .2s}
   .opt .fx{font-size:calc(15px*var(--fscale,1));line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
@@ -270,7 +274,7 @@
   .concard .cbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#8a6a2e}
 
   /* ФИНАЛ */
-  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:138px 100px 30px;text-align:center}
+  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:154px 100px 30px;text-align:center}
   #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:14px}
   #s-final h2{font-size:54px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:10px}
   #s-final .cause{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#a8946f;margin-bottom:14px}
@@ -297,12 +301,17 @@
   /* P-03: ползунок размера текста — множитель --fscale на stage (0.85..1.6).
      Главный контент (вопрос/варианты/эффекты/подводка) масштабируется прямо;
      вторичные экраны clamp'ятся, чтобы ничего не обрезалось на максимуме. */
-  .fsw{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:150px}
-  .fsw i{font-style:normal;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#7d6c52}
-  .fsw .row{display:flex;align-items:center;gap:8px}
-  .fsw .aa{color:#8a7a60;font-size:12px;line-height:1}
-  .fsw .aa.big{font-size:19px;color:#c89b4a}
-  input[type=range].fsrange{-webkit-appearance:none;appearance:none;width:118px;height:22px;
+  /* служебная группа ведущего: два компактных этажа справа, не конкурирует
+     с показателями за ширину */
+  .ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
+  .ctrlbtns{display:flex;gap:8px}
+  .hud .endbtn{padding:8px 12px;font-size:10.5px;letter-spacing:.12em}
+  .fsw{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .fsw i{font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#7d6c52}
+  .fsw .row{display:flex;align-items:center;gap:6px}
+  .fsw .aa{color:#8a7a60;font-size:11px;line-height:1}
+  .fsw .aa.big{font-size:16px;color:#c89b4a}
+  input[type=range].fsrange{-webkit-appearance:none;appearance:none;width:90px;height:22px;
        background:transparent;cursor:pointer}
   input[type=range].fsrange::-webkit-slider-runnable-track{height:4px;border-radius:2px;
        background:linear-gradient(90deg,#6f5117,#c89b4a);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
@@ -437,14 +446,18 @@
         </div>
         <i id="tlabel">секунд</i>
       </div>
-      <div class="fsw" title="Размер текста (T — дефолт ↔ крупный)">
-        <i>Размер текста</i>
-        <div class="row"><span class="aa">Аа</span>
-          <input type="range" class="fsrange" id="fsRange" min="0.85" max="1.6" step="0.05" value="1">
-          <span class="aa big">Аа</span></div>
+      <div class="ctrl">
+        <div class="fsw" title="Размер текста (T — дефолт ↔ крупный)">
+          <i>Размер текста</i>
+          <div class="row"><span class="aa">Аа</span>
+            <input type="range" class="fsrange" id="fsRange" min="0.85" max="1.6" step="0.05" value="1">
+            <span class="aa big">Аа</span></div>
+        </div>
+        <div class="ctrlbtns">
+          <button class="endbtn tgl" id="bHold" title="Держать карточку итогов до команды (H)">Держать итоги</button>
+          <button class="endbtn" id="bEnd" title="Завершить игру досрочно (Esc)">Завершить</button>
+        </div>
       </div>
-      <button class="endbtn tgl" id="bHold" title="Держать карточку итогов до команды (H)">Держать итоги</button>
-      <button class="endbtn" id="bEnd" title="Завершить игру досрочно (Esc)">Завершить</button>
     </div>
   </div>
   <div class="tline"><i id="tfill"></i></div>

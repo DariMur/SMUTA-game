@@ -43,9 +43,9 @@ FS = 1.6
 errors = []
 
 # ── геометрия stage 1920×1080 ──
-# s-game: padding 156 сверху / 32 снизу / 54 по бокам, gap 18
+# s-game: padding 172 сверху (HUD 146 + tline 16 + зазор 10) / 32 снизу / 54 по бокам, gap 18
 GAME_W = 1920 - 108
-GAME_H = 1080 - 156 - 32
+GAME_H = 1080 - 172 - 32
 # qband: padding 16+20, qk 13px*1.2≈16, h3 margin-top 6
 Q_W = GAME_W - 88 - 2 - 6          # паддинги 44×2, бордер, акцентная полоса
 Q_SIZE = 58 * FS
@@ -78,9 +78,9 @@ if art_avail < 120:
 if lead_lines * 19 * FS * 1.42 > ROW_H * 0.45:
     errors.append('подводка занимает слишком много карточки')
 
-# col: opts + bar(52+12+12) ; opt padding 10×2, n 24*1.6 lh1.25, fx 15*1.6 lh1.35 +6
+# col: opts + bar(52+12+12) ; opt padding 8×2/16×2, gap 12, k 44, n 24*1.6 lh1.25, fx 15*1.6 lh1.35 +6
 COL_W = GAME_W - 620 - 40
-OPT_TEXT_W = COL_W - 52 - 20 - 54 - 20 - 86 - 2
+OPT_TEXT_W = COL_W - 32 - 12 - 44 - 12 - 86 - 2
 BAR_H = 52 + 12 + 12
 OPTS_H = ROW_H - BAR_H
 GAP = 14
@@ -95,18 +95,18 @@ for c in STORY:
         if 'D' in o['e']:
             parts.append('внешняя зависимость')
         fx_lines = lines(SERIF, 15 * FS, ', '.join(parts), OPT_TEXT_W)
-        need = 20 + n_lines * 24 * FS * 1.25 + 6 + fx_lines * 15 * FS * 1.35 + 2
+        need = 16 + n_lines * 24 * FS * 1.25 + 6 + fx_lines * 15 * FS * 1.35 + 2
         need_max = max(need_max, need)
         if need > opt_h_avail:
             errors.append(f'{o["id"]}: нужно {need:.0f}px, доступно {opt_h_avail:.0f}px')
 print(f'Варианты: доступно {opt_h_avail:.0f}px на вариант, максимум требуется {need_max:.0f}px '
       f'(ширина текста {OPT_TEXT_W:.0f}px)')
 
-# ── вступление при 1.6: p clamp(26, 30*1.6=48, 38)=38, max-width 1400, padding 150/50 ──
+# ── вступление при 1.6: p clamp(26, 30*1.6=48, 38)=38, max-width 1400, padding 166/50 ──
 INTRO = json.loads(re.search(r'const INTRO_TEXT = (".*?");\n', HTML, re.S).group(1))
 intro_size = min(38, 30 * FS)
 intro_lines = lines(SERIF, intro_size, INTRO, 1400)
-intro_h = 150 + 50 + 15 * 1.2 + 26 + 64 * 1.2 + 36 + 1 + 36 + intro_lines * intro_size * 1.55 + 34 + 14 * 1.2 + 40 + 61
+intro_h = 166 + 50 + 15 * 1.2 + 26 + 64 * 1.2 + 36 + 1 + 36 + intro_lines * intro_size * 1.55 + 34 + 14 * 1.2 + 40 + 61
 print(f'Вступление при 1.6: {intro_lines} строк × {intro_size}px, всего ≈{intro_h:.0f}px из 1080')
 if intro_h > 1080:
     errors.append(f'вступление не помещается: {intro_h:.0f}px')
