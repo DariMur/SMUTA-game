@@ -2,17 +2,14 @@
 # -*- coding: utf-8 -*-
 """Генератор endings.html — офлайн-страницы всех 4 концовок «Смута. Хлеб и меч».
 
-Данные не выдумываются: witness-пути берутся из вывода verify_story_10.py
-(artifacts/impl/STORY10_VERIFY_OUTPUT.txt) и повторно прогоняются моделью,
-названия вариантов — дословно из artifacts/story-decisions-10.md,
-проценты — точный полный перебор 3^10 путей той же моделью.
+Проценты — точный полный перебор 3^10 путей моделью verify_story_10.py.
 
 Запуск: python3 -B artifacts/impl/gen_endings_page.py
 """
 import importlib.util
 import itertools
-import re
 from collections import Counter
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,30 +20,6 @@ assert spec and spec.loader
 V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 
-MD = (ART / 'story-decisions-10.md').read_text(encoding='utf-8')
-OUT = (ART / 'impl' / 'STORY10_VERIFY_OUTPUT.txt').read_text(encoding='utf-8')
-
-# названия вариантов дословно из md
-NAMES = dict(re.findall(r'^\| (\d{1,2}[ABC]) \| ([^|]+?) \| `[^`]+` \|', MD, re.M))
-assert len(NAMES) == 30, f'вариантов {len(NAMES)}, нужно 30'
-
-# witness-пути из вывода verify_story_10.py
-WIT = {}
-for m in re.finditer(r'^  (.+?):\n    ([\dABC ]+)\n    (N=\d+ E=\d+ W=\d+ K=\d+ L=\d+ D=\d)\n',
-                     OUT, re.M):
-    WIT[m.group(1)] = (m.group(2).split(), m.group(3))
-assert set(WIT) == set(V.ENDINGS), f'witness не на все финалы: {list(WIT)}'
-
-# повторный прогон каждого witness моделью
-STATES = {}
-for i, name in enumerate(V.ENDINGS):
-    opts, state_line = WIT[name]
-    choices = tuple('ABC'.index(o[-1]) for o in opts)
-    s, d, _ = V.play(choices)
-    assert V.ending(s, d) == i, f'{name}: witness даёт не тот финал'
-    got = ' '.join(f'{k}={v}' for k, v in zip(V.KEYS, s)) + f' D={d}'
-    assert got == state_line, f'{name}: состояние {got} != {state_line}'
-    STATES[name] = (opts, s, d)
 
 # точное распределение (полный перебор)
 total = 3 ** V.N_ROUNDS
@@ -84,53 +57,21 @@ COND = {
         'Если народ или казна ниже 45 — эпилог о трудном восстановлении: пустые житницы '
         'и озлобленный город не лечатся одним соборным словом.'),
 }
-WIT_NOTE = {
-    0: 'Обратите внимание: зависимость здесь уже заключена (2C), но переворот приоритетнее.',
-    1: '',
-    2: 'Народ упал до нуля, но игра не прервалась: ноль не останавливает партию, а лишь меняет финал.',
-    3: 'Казна на нуле — финал всё равно «Выход из Смуты», но с эпилогом о трудном восстановлении.',
-}
-# примечание к debt-witness: флаг ставит 10B (9C — отказ). проверим программно ниже
-d_opts = STATES[V.ENDINGS[1]][0]
-d_setters = [o for o in d_opts if o in ('2C', '9A', '10B')]
-WIT_NOTE[1] = ('Флаг зависимости в этом пути ставит вариант ' + ', '.join(d_setters) +
-               ' — достаточно было любого одного из 2C / 9A / 10B.')
-
-STAT_LBL = [('N', 'Народ'), ('E', 'Знать'), ('W', 'Войско'), ('K', 'Казна')]
-
-
-def esc(s):
-    return (s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
-
-
 cards = []
 for i, name in enumerate(V.ENDINGS):
-    opts, s, d = STATES[name]
     pct = exact[i] / total * 100
     freq = f'{pct:.2f}% путей'
     if FREQ_NOTE[i]:
         freq += ' · ' + FREQ_NOTE[i]
-    lis = '\n'.join(
-        f'          <li><b>{o}</b> {esc(NAMES[o])}</li>' for o in opts)
-    state = ' · '.join(f'{lbl} {v}' for (k, lbl), v in zip(STAT_LBL, s[:4]))
-    state += f' · влияние самозванца {s[4]} · зависимость {"да" if d else "нет"}'
+    loading = 'eager' if i == 0 else 'lazy'
     cards.append(f'''    <article class="card" id="{KINDS[i]}">
       <div class="artbox"><img src="assets/projector/art/end_{KINDS[i]}.webp"
-        alt="Гравюра: {esc(name)}" width="1024" height="1024" loading="lazy"></div>
+        alt="Гравюра: {escape(name)}" width="1024" height="1024" loading="{loading}"></div>
       <div class="cbody">
-        <div class="chead">
-          <h2>{esc(name)}</h2>
-          <span class="freq">{freq}</span>
-        </div>
-        <p class="cond">{esc(COND[i])}</p>
-        <div class="witness">
-          <h3>Пример пути: десять решений</h3>
-          <ol data-ending="{KINDS[i]}" data-path="{' '.join(opts)}">
-{lis}
-          </ol>
-          <p class="fstate">Итог: {state}</p>
-          <p class="wnote">{esc(WIT_NOTE[i])}</p>
-        </div>
+        <p class="rubric">Условия финала</p>
+        <h2>{escape(name)}</h2>
+        <p class="cond">{escape(COND[i])}</p>
+        <span class="freq">{freq}</span>
       </div>
     </article>''')
 
@@ -143,6 +84,7 @@ HTML = '''<!DOCTYPE html>
 <title>Все концовки · Смута. Хлеб и меч</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   html{background:#070605}
   body{min-height:100%;color:#e9dcc0;
     font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
@@ -164,7 +106,7 @@ HTML = '''<!DOCTYPE html>
     padding:26px 26px 22px;border-radius:2px}
   .rules h2,.card h2{font-weight:500}
   .rules h2{font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:#c89b4a;margin-bottom:14px}
-  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 22px;margin-bottom:20px}
+  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 22px;margin-bottom:20px}
   .param{font-size:14.5px;color:#c9b99b}
   .param b{color:#e9dcc0;font-weight:600}
   .param .code{color:#c89b4a;font-weight:600}
@@ -179,43 +121,40 @@ HTML = '''<!DOCTYPE html>
   .prio b{color:#e9dcc0}
   .note{font-size:13px;color:#8a7a60}
 
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
-  .card{display:flex;gap:22px;border:1px solid rgba(200,155,74,.25);background:rgba(18,13,10,.72);
-    padding:22px;border-radius:2px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
-  .artbox{flex:0 0 216px;align-self:flex-start;position:relative;overflow:hidden;isolation:isolate;
-    padding:10px;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
+  .gallery{margin-top:30px}
+  .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+    padding-bottom:14px;border-bottom:1px solid rgba(200,155,74,.3);margin-bottom:16px}
+  .turn{justify-self:start;min-height:44px;padding:8px clamp(10px,2vw,22px);
+    border:1px solid rgba(200,155,74,.45);border-radius:2px;
+    background:#211712;color:#e9dcc0;font:inherit;cursor:pointer}
+  .turn:last-child{justify-self:end}
+  .turn:hover{background:#34241a;border-color:#c89b4a}
+  :is(.turn,.back):focus-visible{outline:2px solid #e8b968;outline-offset:3px}
+  .counter{color:#e8b968;font-size:15px;letter-spacing:.14em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cards{display:grid;gap:20px}
+  .card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;
+    gap:clamp(20px,4vw,60px);padding:clamp(16px,2.4vw,32px);border:1px solid rgba(200,155,74,.25);
+    background:linear-gradient(115deg,#23180f,#120d0a 70%);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  .artbox{overflow:hidden;isolation:isolate;padding:clamp(6px,1vw,12px);
+    background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:2px;
     box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.4)}
   .artbox img{display:block;width:100%;height:auto;mix-blend-mode:multiply;opacity:.97}
-  .cbody{flex:1;min-width:0}
-  .chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:10px}
-  .card h2{font-size:23px;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;color:#e9dcc0}
-  .freq{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#c89b4a;
-    border:1px solid rgba(200,155,74,.4);padding:4px 9px;border-radius:2px;white-space:nowrap}
+  .cbody{min-width:0}
+  .rubric{color:#c89b4a;font-size:12px;letter-spacing:.25em;text-transform:uppercase;margin-bottom:10px}
+  .card h2{font-size:clamp(26px,4vw,52px);line-height:1.06;color:#e9dcc0}
+  .cond{font-size:clamp(16px,1.5vw,19px);color:#d8c9a8;max-width:48ch;margin-top:18px}
+  .freq{display:inline-block;margin-top:18px;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:#c89b4a;border:1px solid rgba(200,155,74,.4);padding:4px 9px;border-radius:2px}
   #bells .freq{color:#e0796a;border-color:rgba(179,58,43,.55)}
-  .cond{font-size:14.5px;color:#c9b99b;margin-bottom:14px}
-  .witness h3{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#8a7a60;
-    font-weight:400;margin-bottom:8px}
-  .witness ol{list-style:none;margin-bottom:10px}
-  .witness li{font-size:13px;color:#d8c9a8;padding:3px 0;border-bottom:1px solid rgba(233,220,192,.07)}
-  .witness li:last-child{border-bottom:none}
-  .witness li b{color:#c89b4a;font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
-  .fstate{font-size:12.5px;color:#a8946f;margin-bottom:6px}
-  .wnote{font-size:12.5px;color:#8a7a60;font-style:italic}
 
   footer{margin-top:40px;padding-top:18px;border-top:1px solid rgba(200,155,74,.16);
     font-size:12.5px;color:#6d6047;letter-spacing:.06em}
 
-  @media (max-width:1080px){
-    .cards{grid-template-columns:1fr}
-  }
   @media (max-width:640px){
     .page{padding:28px 14px 44px}
-    .card{flex-direction:column;padding:16px}
-    .artbox{flex:none;width:100%;max-width:320px;margin:0 auto}
+    .card{grid-template-columns:minmax(0,1fr)}
+    .artbox{width:100%;max-width:360px;justify-self:center}
     .rules{padding:18px 14px 14px}
-    .card h2{font-size:20px}
-    .freq{white-space:normal}
   }
 </style>
 </head>
@@ -225,12 +164,22 @@ HTML = '''<!DOCTYPE html>
     <div class="kick">Смута · Хлеб и меч</div>
     <h1>Все концовки</h1>
     <div class="rule"></div>
-    <p class="lead">Десять решений совета — четыре исхода. Ниже: что нужно было сделать,
-      чтобы получить каждый финал, пример пути из десяти выборов и то, как часто он встречается.
-      Проценты — точный полный перебор всех 59&nbsp;049 путей (3<sup>10</sup>),
-      а не оценка: каждый пример пути проверен моделью сценария.</p>
+    <p class="lead">Десять решений совета — четыре исхода. Для каждого финала указаны условия
+      и его доля среди всех 59&nbsp;049 возможных последовательностей решений.</p>
     <a class="back" href="/">← Вернуться к игре</a>
   </header>
+
+  <main>
+    <section class="gallery" aria-label="Галерея концовок">
+      <nav class="controls" id="endingNav" aria-label="Листание концовок" hidden>
+        <button class="turn" type="button" id="prevEnding" aria-controls="endings" aria-label="Предыдущая концовка">← Назад</button>
+        <span class="counter" id="endingCount" aria-live="polite" aria-atomic="true"></span>
+        <button class="turn" type="button" id="nextEnding" aria-controls="endings" aria-label="Следующая концовка">Вперёд →</button>
+      </nav>
+      <div class="cards" id="endings">
+__CARDS__
+      </div>
+    </section>
 
   <section class="rules">
     <h2>От чего зависит финал</h2>
@@ -253,13 +202,37 @@ HTML = '''<!DOCTYPE html>
       а меняют финал. Скрытые параметры не показываются в HUD — о них говорят подводки и последствия.</p>
   </section>
 
-  <main class="cards">
-__CARDS__
   </main>
 
   <footer>Смута. Хлеб и меч · альтернативная история, не пересказ реальных событий.
     Сценарий: story-decisions-10.md · проверка путей: verify_story_10.py (полный перебор 3¹⁰).</footer>
 </div>
+<script>
+(() => {
+  const cards = document.querySelectorAll('.card');
+  const nav = document.getElementById('endingNav');
+  const count = document.getElementById('endingCount');
+  let index = 0;
+
+  function show(offset) {
+    index = (index + offset + cards.length) % cards.length;
+    cards.forEach((card, i) => { card.hidden = i !== index; });
+    count.textContent = `${index + 1} / ${cards.length}`;
+  }
+
+  document.getElementById('prevEnding').addEventListener('click', () => show(-1));
+  document.getElementById('nextEnding').addEventListener('click', () => show(1));
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+
+  show(0);
+  nav.hidden = false;
+})();
+</script>
 </body>
 </html>
 '''
@@ -267,5 +240,4 @@ HTML = HTML.replace('__CARDS__', '\n'.join(cards))
 (ROOT / 'endings.html').write_text(HTML, encoding='utf-8')
 print('endings.html записан:', len(HTML), 'символов')
 for i, name in enumerate(V.ENDINGS):
-    opts, s, d = STATES[name]
-    print(f'  {name}: {" ".join(opts)} -> {exact[i] / total:.2%}')
+    print(f'  {name}: {exact[i] / total:.2%}')

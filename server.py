@@ -28,6 +28,7 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+STATIC_ROOT = os.environ.get("SMUTA_STATIC_ROOT", ROOT)
 LOCK = threading.Lock()
 
 DB = {
@@ -48,6 +49,9 @@ DB = {
 
 
 def lan_ip() -> str:
+    configured_ip = os.environ.get("SMUTA_LAN_IP", "").strip()
+    if configured_ip:
+        return configured_ip
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("8.8.8.8", 80))
@@ -66,6 +70,7 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".svg": "image/svg+xml",
+        ".webp": "image/webp",
         ".js": "text/javascript",
         ".mjs": "text/javascript",
         ".css": "text/css",
@@ -73,7 +78,7 @@ class Handler(SimpleHTTPRequestHandler):
     }
 
     def __init__(self, *a, **kw):
-        super().__init__(*a, directory=ROOT, **kw)
+        super().__init__(*a, directory=STATIC_ROOT, **kw)
 
     # тише в консоли
     def log_message(self, fmt, *args):
@@ -104,7 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
             return {}
 
     def _file(self, name: str):
-        path = os.path.join(ROOT, name)
+        path = os.path.join(STATIC_ROOT, name)
         if not os.path.isfile(path):
             return self._send(404, "не найдено".encode("utf-8"), "text/plain; charset=utf-8")
         with open(path, "rb") as f:
@@ -307,7 +312,8 @@ def main():
     print("  Остановить: Ctrl+C")
     print(line)
 
-    threading.Timer(0.8, lambda: webbrowser.open(f"http://localhost:{port}/")).start()
+    if os.environ.get("SMUTA_OPEN_BROWSER", "1") != "0":
+        threading.Timer(0.8, lambda: webbrowser.open(f"http://localhost:{port}/")).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

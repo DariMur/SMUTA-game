@@ -7,10 +7,8 @@
   независимо от fscale (не произведение — предсказуемо для ведущего).
 Клавиши: T/Е = fscale 1.0↔2.0, O/Щ = oscale 1.0↔2.0.
 
-qband перестроен: название сцены — в служебной строке .qk (span#cName,
-кегль clamp(13,13×fs,16), трекинг .3em, uppercase — как у qAct); отдельной
-строки .qscene нет. Подводка .qlead увеличена 20→24px×fs БЕЗ потолка:
-всегда мельче вопроса (clamp ≤110) и заметно крупнее названия в .qk.
+В .qk название сцены выделено отдельно от номера акта/сцены. Кегль
+названия зависит от fscale и ограничен сверху. Подводка 24px×fs без потолка.
 
 Кегли вариантов от oscale: n clamp(20,24×os,52), fx clamp(13,15×os,32),
 буква .k clamp(44,44×os,88) (шрифт clamp(16,19×os,34)). cnt/pct остались
@@ -25,8 +23,8 @@ HUD-числа min(fscale,1.6), таймер clamp(44,50×fs,64) — HUD 146px �
   1. ширина HUD с ДВУМЯ ползунками: brand + stats + печать D + hudr ≤ 1920;
   2. высота HUD: каждый блок ≤ 146px;
   3. qband: вопрос ≤3 строк при 2.2; .qk (название + qAct) — одна строка;
-     иерархия вопрос > подводка > название(.qk) на всей сетке fscale;
-  4. сетка fscale 1.0/1.6/2.2 × oscale 0.85/1.0/2.2: сумма высот ≤1080,
+     вопрос крупнее названия и подводки; название заметнее номера;
+  4. сетка fscale 0.85/1.0/1.6/2.2 × oscale 0.85/1.0/2.2: сумма высот ≤1080,
      варианты читаемы; прокрутка .opts там, где не влезают; при двойном
      максимуме (fs=2.2, os=2.2) область вариантов мала — карточки целиком
      доступны последовательной прокруткой (высота по содержимому, без обрезки);
@@ -99,6 +97,23 @@ if re.search(r'class="qscene"|\.qband \.qscene\{', HTML):
     errors.append('.qscene всё ещё в разметке/CSS — название дублируется')
 if not re.search(r'class="qk"><span id="cName">', HTML):
     errors.append('cName не перенесён в .qk')
+# Кегль считываем из CSS, а не из ожидаемых констант модели.
+scene_rule = re.search(r'\.qband #cName\{([^}]*)\}', HTML)
+scene_css = scene_rule.group(1) if scene_rule else ''
+scene_scale = re.search(r'font-size:clamp\((\d+)px,calc\((\d+)px\*var\(--fscale,1\)\),(\d+)px\)', scene_css)
+if not scene_scale:
+    errors.append('у cName нет собственного масштабируемого кегля')
+if not re.search(r'font-weight:[7-9]00(?:;|$)', scene_css):
+    errors.append('название сцены не выделено жирным начертанием')
+
+def scene_size(fs):
+    if not scene_scale:
+        return clamp(13, 13 * fs, 16)
+    lo, base, hi = map(int, scene_scale.groups())
+    return clamp(lo, base * fs, hi)
+
+if scene_size(1.0) < 22 or scene_size(2.2) <= scene_size(1.0):
+    errors.append('название сцены должно быть крупнее прежнего и расти с fscale')
 if 'Решение совета' in HTML:
     errors.append('плейсхолдер «Решение совета» не заменён названием сцены')
 if not re.search(r'\.qband \.qlead\{[^}]*calc\(24px\*var\(--fscale', HTML):
@@ -177,15 +192,14 @@ NAMES = {'N': 'Народ', 'E': 'Знать', 'W': 'Войско', 'K': 'Каз
 if ART_W + ROW_GAP + COL_W > GAME_W:
     errors.append('арт-панель + варианты шире игрового поля')
 
-for FS in (1.0, 1.6, 2.2):
+for FS in (0.85, 1.0, 1.6, 2.2):
     print(f'\n── fscale={FS} ──')
     Q_SIZE = clamp(49, 58 * FS, 110)         # .qband h3 clamp(49, 58×fs, 110)
     LEAD_SIZE = 24 * FS                      # .qlead — увеличен, без потолка
-    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk: название сцены + qAct
+    QK_SIZE = clamp(13, 13 * FS, 16)         # номер акта и сцены
+    SCENE_SIZE = scene_size(FS)
     META_SIZE = clamp(15, 15 * FS, 22)       # .artmeta clamp
-    # иерархия: вопрос > подводка > служебное название в .qk
-    if not (Q_SIZE > LEAD_SIZE > QK_SIZE):
-        errors.append(f'fs{FS}: иерархия вопрос {Q_SIZE:.0f} > подводка {LEAD_SIZE:.0f} > название(.qk) {QK_SIZE:.0f} нарушена')
+
     worst_q = max(STORY, key=lambda c: text_w(BOLD, Q_SIZE, c['q'], .015))
     q_lines = lines(BOLD, Q_SIZE, worst_q['q'], Q_W, .015)
     # qband: padding 14+16, border 2, qk, h3 mt6 lh1.14, qlead mt6 lh1.4 (без .qscene)
@@ -194,16 +208,17 @@ for FS in (1.0, 1.6, 2.2):
         ln = lines(BOLD, Q_SIZE, c['q'], Q_W, .015)
         if ln > 3:
             errors.append(f'fs{FS}: вопрос сцены {c["round"]}: {ln} строк (>3)')
-        qk_need = (text_w(SERIF, QK_SIZE, c['scene'], .3, upper=True) + 20
+        qk_need = (text_w(BOLD, SCENE_SIZE, c['scene'], .04) + 20
                    + text_w(SERIF, QK_SIZE, 'Акт II · Сцена 10/10', .3, upper=True))
         if qk_need > Q_W:
             errors.append(f'fs{FS}: .qk (название «{c["scene"]}» + qAct) не влезает: {qk_need:.0f} > {Q_W}')
         ll = lines(SERIF, LEAD_SIZE, c['lead'], Q_W)
-        h_c = 14 + 16 + QK_SIZE * 1.2 + 6 + ln * Q_SIZE * 1.14 + 6 + ll * LEAD_SIZE * 1.4 + 2
+        qk_h = max(SCENE_SIZE * 1.15, QK_SIZE * 1.2)
+        h_c = 14 + 16 + qk_h + 6 + ln * Q_SIZE * 1.14 + 6 + ll * LEAD_SIZE * 1.4 + 2
         q_h_worst = max(q_h_worst, h_c)
     q_h = q_h_worst
     print(f'qband: вопрос «{worst_q["q"]}» {q_lines} строк ({Q_SIZE:.0f}px) + подводка {LEAD_SIZE:.1f}px '
-          f'(название в .qk {QK_SIZE:.1f}px) → худший блок {q_h:.0f}px')
+          f'(название {SCENE_SIZE:.1f}px, номер {QK_SIZE:.1f}px) → худший блок {q_h:.0f}px')
 
     row_avail = 1080 - PAD_TOP - q_h - GAME_GAP - PAD_BOT
     opts_area = row_avail - BAR_H
@@ -297,16 +312,16 @@ for FS in (1.0, 1.6, 2.2):
         if OS == 2.2 and need_max < 120:
             errors.append(f'fs{FS} os{OS}: вариант подозрительно мал ({need_max:.0f}px)')
 
-# иерархия кеглей на всей сетке fscale (шаг 0.05): вопрос > подводка > .qk
-fs = 0.85
-while fs <= 2.2001:
+# Иерархия кеглей на каждом шаге ползунка fscale.
+for step in range(17, 45):
+    fs = step / 20
     q = clamp(49, 58 * fs, 110)
     le = 24 * fs
     qk = clamp(13, 13 * fs, 16)
-    if not (q > le > qk):
-        errors.append(f'fs{fs:.2f}: иерархия нарушена (q {q:.1f}, lead {le:.1f}, qk {qk:.1f})')
-    fs += 0.05
-print('\nИерархия вопрос > подводка > название(.qk) проверена на всей сетке 0.85..2.2 (шаг 0.05)')
+    scene = scene_size(fs)
+    if not (q > max(le, scene) and scene >= 1.6 * qk):
+        errors.append(f'fs{fs:.2f}: иерархия нарушена (вопрос {q:.1f}, подводка {le:.1f}, название {scene:.1f}, номер {qk:.1f})')
+print('\nИерархия: вопрос крупнее подводки и названия, название крупнее номера на всей сетке 0.85..2.2')
 
 print()
 if errors:
@@ -316,7 +331,6 @@ if errors:
     sys.exit(1)
 print('ИТОГ: два ползунка 0.85..2.2 в один ряд .ctrl (T/Е — вопрос/интерфейс, O/Щ — ответы, '
       'независимый --oscale); ширина HUD не выросла (ряд ползунков ≤ ряда кнопок), высота ≤146; '
-      'название сцены в .qk без дубля, подводка 24×fs (при 2.2 ≈52.8px) мельче вопроса ≤110 и '
-      'крупнее названия; при fs×os 1.0/1.6×≤1.0 всё без прокрутки, при больших значениях '
+      'название сцены в .qk без дубля; при fs≤1.6 и os≤1.0 всё без прокрутки, при больших значениях '
       '.opts прокручивается — варианты читаемы (n до 52px / fx до 32px) и целиком доступны; '
-      'суммы высот ≤1080 на всей сетке fs 1.0/1.6/2.2 × os 0.85/1.0/2.2.')
+      'суммы высот ≤1080 на сетке fs 0.85/1.0/1.6/2.2 × os 0.85/1.0/2.2.')

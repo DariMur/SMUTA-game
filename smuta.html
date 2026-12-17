@@ -178,9 +178,8 @@
   #s-intro .btn{margin-top:26px;flex:0 0 auto;align-self:flex-start}
 
   /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06).
-     В служебной строке .qk слева название сцены (span#cName), справа qAct;
-     под вопросом — увеличенная подводка .qlead (24×fs). Отдельной строки
-     .qscene больше нет — название не дублируется. */
+     В строке .qk слева акцентное название сцены, справа — номер акта и сцены.
+     Под вопросом — подводка .qlead (24×fs). */
   #s-game{padding:172px 54px 32px;flex-direction:column;gap:18px}
   .qband{flex:0 0 auto;position:relative;padding:14px 44px 16px;
          border:1px solid rgba(200,155,74,.55);
@@ -190,18 +189,17 @@
          background:linear-gradient(180deg,#c89b4a,#8a6a2e)}
   .qband .qk{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
          font-size:clamp(13px,calc(13px*var(--fscale,1)),16px);letter-spacing:.3em;text-transform:uppercase;color:#a8946f}
+  .qband #cName{font-size:clamp(22px,calc(26px*var(--fscale,1)),40px);font-weight:700;
+         line-height:1.15;letter-spacing:.04em;text-transform:none;color:#f1cf82}
+  .qband #qAct{white-space:nowrap}
   /* вопрос растёт с fscale до потолка 110px (fscale≈1.9): без потолка
      3-строчный вопрос при 2.2 занял бы 705px и вытеснил арт с вариантами;
      110px при scale 0.667 ≈ 73px на экране 1280×720 — читается издалека */
   .qband h3{font-size:clamp(49px,calc(58px*var(--fscale,1)),110px);font-weight:600;letter-spacing:.015em;
          color:#f7eed8;margin-top:6px;line-height:1.14;
          text-shadow:0 2px 30px rgba(200,155,74,.35)}
-  /* название сцены переехало в служебную строку .qk (span#cName, тот же кегль/
-     трекинг/uppercase/цвет, что у qAct) — отдельной строки .qscene больше нет.
-     Подводка — главный текст о событии: базовый кегль поднят 20→24px×fs,
-     растёт БЕЗ потолка, но всегда мельче вопроса (clamp ≤110) и заметно
-     крупнее служебного названия в .qk (≤16px). При 2.2: вопрос 110, подводка
-     52.8. qband растёт — арт-панель и варианты ужимаются, .opts скроллится */
+  /* Подводка масштабируется без потолка, но всегда мельче вопроса.
+     При большом масштабе qband растёт, а .opts прокручивается. */
   .qband .qlead{margin-top:6px;font-size:calc(24px*var(--fscale,1));
         line-height:1.4;color:#bfae8d}
   .gamerow{flex:1;display:flex;gap:40px;min-height:0}

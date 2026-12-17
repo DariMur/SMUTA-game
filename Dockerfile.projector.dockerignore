@@ -1,0 +1,13 @@
+**
+!Dockerfile.projector
+!Dockerfile.projector.dockerignore
+!server.py
+!projector_qr.py
+!smuta.html
+!play.html
+!endings.html
+!assets/
+!assets/projector/
+!assets/projector/r*.svg
+!assets/projector/art/
+!assets/projector/art/*.webp

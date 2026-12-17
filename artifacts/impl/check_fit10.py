@@ -9,8 +9,8 @@ Liberation Serif для текстов — консервативная заме
 
 Компоновка:
   игра — qband (вопрос clamp(49, 58×fs, 110) + подводка 24×fs БЕЗ потолка;
-    название сцены — в служебной строке .qk clamp(13,13×fs,16), отдельной
-    строки .qscene нет; иерархия вопрос > подводка > название), ниже строка:
+    название сцены — жирное в .qk clamp(22,26×fs,40), рядом номер акта/сцены
+    clamp(13,13×fs,16); вопрос крупнее названия и подводки), ниже строка:
     арт-панель 680px (гравюра contain, метаданные плашкой clamp(15,15×fs,22)
     поверх) + колонка вариантов + bar. Кегли вариантов — от НЕЗАВИСИМОГО
     второго ползунка --oscale «Ответы» (0.85..2.2, O/Щ): n clamp(20,24×os,52),
@@ -90,9 +90,10 @@ for FS in (1.0, 1.6, 2.2):
     print(f'══ fscale={FS} ══')
     Q_SIZE = clamp(49, 58 * FS, 110)
     LEAD_SIZE = 24 * FS                      # подводка увеличена 20→24, без потолка
-    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk: название сцены + qAct
-    if not (Q_SIZE > LEAD_SIZE > QK_SIZE):
-        errors.append(f'fs{FS}: иерархия вопрос>подводка>название(.qk) нарушена')
+    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk: номер акта и сцены
+    SCENE_SIZE = clamp(22, 26 * FS, 40)
+    if not (Q_SIZE > max(LEAD_SIZE, SCENE_SIZE) and SCENE_SIZE > QK_SIZE):
+        errors.append(f'fs{FS}: иерархия вопроса, подводки, названия и номера нарушена')
     worst_q = max(STORY, key=lambda c: text_w(BOLD, Q_SIZE, c['q'], .015))
     q_lines = lines(BOLD, Q_SIZE, worst_q['q'], Q_W, .015)
     # qband: padding 14+16, border 2, qk, h3 mt6 lh1.14, qlead mt6 lh1.4 (без .qscene)
@@ -101,17 +102,18 @@ for FS in (1.0, 1.6, 2.2):
         ln = lines(BOLD, Q_SIZE, c['q'], Q_W, .015)
         if ln > 3:
             errors.append(f'fs{FS}: вопрос сцены {c["round"]} занимает {ln} строк (>3)')
-        qk_need = (text_w(SERIF, QK_SIZE, c['scene'].upper(), .3) + 20
-                   + text_w(SERIF, QK_SIZE, 'Акт II · Сцена 10/10', .3))
+        qk_need = (text_w(BOLD, SCENE_SIZE, c['scene'], .04) + 20
+                   + text_w(SERIF, QK_SIZE, 'АКТ II · СЦЕНА 10/10', .3))
         if qk_need > Q_W:
             errors.append(f'fs{FS}: название «{c["scene"]}» + qAct не влезают в .qk')
         ll = lines(SERIF, LEAD_SIZE, c['lead'], Q_W)
-        h_c = (14 + 16 + QK_SIZE * 1.2 + 6 + ln * Q_SIZE * 1.14
+        qk_h = max(SCENE_SIZE * 1.15, QK_SIZE * 1.2)
+        h_c = (14 + 16 + qk_h + 6 + ln * Q_SIZE * 1.14
                + 6 + ll * LEAD_SIZE * 1.4 + 2)
         q_h_worst = max(q_h_worst, h_c)
     q_h = q_h_worst
     print(f'Вопрос: "{worst_q["q"]}" — {q_lines} строк(и) ({Q_SIZE:.0f}px), qband с подводкой '
-          f'{LEAD_SIZE:.1f}px (название в .qk {QK_SIZE:.1f}px) = {q_h:.0f}px (худшая сцена)')
+          f'{LEAD_SIZE:.1f}px (название {SCENE_SIZE:.1f}px, номер {QK_SIZE:.1f}px) = {q_h:.0f}px (худшая сцена)')
 
     ROW_H = 1080 - 172 - 32 - q_h - 18
     # арт-панель: padding 14×2, гравюра contain во всю внутреннюю область;
@@ -283,8 +285,8 @@ if errors:
         print(' -', e)
     sys.exit(1)
 print('ИТОГ: при 1280×720 и fscale=1.0/1.6/2.2 все блоки помещаются без обрезания: '
-      'qband (вопрос ≤3 строк при 2.2, название в .qk без дубля, подводка 24×fs '
-      'мельче вопроса и крупнее названия), арт на всю строку, варианты+bar '
+      'qband (вопрос ≤3 строк при 2.2, название в .qk без дубля и не пересекается с номером), '
+      'арт на всю строку, варианты+bar '
       '(кегли от независимого oscale; при больших fs/os — прокрутка .opts, текст читаем); '
       'вступление — картинка на половину экрана, кнопка видна всегда; '
       'финалы БЕЗ хроники и БЕЗ прокрутки — текст концовки целиком при всех fscale, '
