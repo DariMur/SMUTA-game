@@ -36,7 +36,9 @@
   .stat svg{width:30px;height:30px;stroke:#c9b99b;fill:none;stroke-width:1.6;
            stroke-linecap:round;stroke-linejoin:round;opacity:.85;transition:all .3s;flex:0 0 auto}
   .stat .lbl{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#8a7a60;flex:1;white-space:nowrap}
-  .stat .val{font-size:calc(32px*var(--fscale,1));line-height:1.1;color:#c9b99b;font-variant-numeric:tabular-nums}
+  /* HUD-числа ограничены множителем min(fscale,1.6): при 2.2 число 70px
+     не влезло бы в 146px HUD и разъехалось бы по ширине с печатью D */
+  .stat .val{font-size:calc(32px*min(var(--fscale,1),1.6));line-height:1.1;color:#c9b99b;font-variant-numeric:tabular-nums}
   .stat .d{font-size:15px;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(4px);
            transition:all .25s;margin-left:2px}
   .stat .d.on{opacity:1;transform:none}
@@ -163,7 +165,7 @@
   /* multiply: светлый пергамент гравюры сливается с подложкой, contain не режет фигур */
   #s-intro .introart{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.97}
   .introcol{flex:1;min-width:0;display:flex;flex-direction:column}
-  /* при fscale=1.6 текст может не влезть — прокручивается ТОЛЬКО тело,
+  /* при fscale до 2.2 текст может не влезть — прокручивается ТОЛЬКО тело,
      кнопка «Продолжить» закреплена под ним и видна всегда */
   .introbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
   .introinner{margin:auto 0;display:flex;flex-direction:column}
@@ -186,13 +188,20 @@
   .qband::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
          background:linear-gradient(180deg,#c89b4a,#8a6a2e)}
   .qband .qk{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
-         font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#a8946f}
-  .qband h3{font-size:calc(58px*var(--fscale,1));font-weight:600;letter-spacing:.015em;
+         font-size:clamp(13px,calc(13px*var(--fscale,1)),16px);letter-spacing:.3em;text-transform:uppercase;color:#a8946f}
+  /* вопрос растёт с fscale до потолка 110px (fscale≈1.9): без потолка
+     3-строчный вопрос при 2.2 занял бы 705px и вытеснил арт с вариантами;
+     110px при scale 0.667 ≈ 73px на экране 1280×720 — читается издалека */
+  .qband h3{font-size:clamp(49px,calc(58px*var(--fscale,1)),110px);font-weight:600;letter-spacing:.015em;
          color:#f7eed8;margin-top:6px;line-height:1.14;
          text-shadow:0 2px 30px rgba(200,155,74,.35)}
-  .qband .qscene{margin-top:8px;font-size:calc(24px*var(--fscale,1));line-height:1.2;
+  /* информация о вопросе растёт вместе с --fscale БЕЗ потолка, но всегда
+     мельче вопроса: название 26×fs (~0.45 базового вопроса 58×fs), подводка
+     20×fs (~0.77 названия). При 2.2: вопрос 110px, название 57px, подводка 44px.
+     qband растёт — арт-панель и варианты ужимаются адаптивно, .opts скроллится */
+  .qband .qscene{margin-top:8px;font-size:calc(26px*var(--fscale,1));line-height:1.2;
          font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c89b4a}
-  .qband .qlead{margin-top:6px;font-size:clamp(17px,calc(18px*var(--fscale,1)),20px);
+  .qband .qlead{margin-top:6px;font-size:calc(20px*var(--fscale,1));
          line-height:1.4;color:#bfae8d}
   .gamerow{flex:1;display:flex;gap:40px;min-height:0}
   /* АРТ-ПАНЕЛЬ: бывшая пергаментная карточка убрана как контейнер — вся левая
@@ -213,21 +222,31 @@
   .artmeta{position:absolute;top:14px;left:14px;right:14px;z-index:2;display:flex;
        justify-content:space-between;align-items:baseline;gap:16px;padding:9px 18px;
        background:rgba(24,16,9,.78);border:1px solid rgba(200,155,74,.35);border-radius:2px}
-  .artmeta .rnd{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#c89b4a}
-  .artmeta .yr{font-size:15px;letter-spacing:.16em;color:#d8c9a8}
+  .artmeta .rnd{font-size:clamp(15px,calc(15px*var(--fscale,1)),22px);letter-spacing:.22em;text-transform:uppercase;color:#c89b4a}
+  .artmeta .yr{font-size:clamp(15px,calc(15px*var(--fscale,1)),22px);letter-spacing:.16em;color:#d8c9a8}
 
   .col{flex:1;display:flex;flex-direction:column;min-width:0}
-  .opts{display:flex;flex-direction:column;gap:14px;justify-content:center;flex:1;min-height:0}
+  /* при большом fscale (2.0–2.2) qband съедает высоту — варианты прокручиваются;
+     flex-start обязателен: с center переполнение сверху недоступно скроллом */
+  .opts{display:flex;flex-direction:column;gap:14px;justify-content:flex-start;flex:1;min-height:0;
+        overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(200,155,74,.5) transparent}
+  /* flex:1 0 auto + min-height:104 — вариант не сжимается ниже содержимого
+     и буквы .k (44+16+2); max-height убран чтобы ничего не обрезалось;
+     при fscale≤1.6 три варианта помещаются без прокрутки как раньше,
+     при 2.0–2.2 список .opts прокручивается целиком */
   .opt{position:relative;display:flex;align-items:center;gap:12px;padding:8px 16px;
        border:1px solid rgba(233,220,192,.2);background:rgba(233,220,192,.03);
        transition:border-color .2s,background .2s;overflow:hidden;
-       flex:1 1 0;min-height:104px;max-height:210px}
+       flex:1 0 auto;min-height:104px}
   .opt .k{flex:0 0 44px;height:44px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
         display:flex;align-items:center;justify-content:center;font-size:19px;z-index:2;
         transition:all .2s}
   .opt .mid{flex:1;min-width:0;z-index:2}
-  .opt .n{font-size:calc(24px*var(--fscale,1));line-height:1.25;color:#e4d7ba;transition:color .2s}
-  .opt .fx{font-size:calc(15px*var(--fscale,1));line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
+  /* кегли вариантов на верхнем диапазоне ограничены (текст остаётся крупным:
+     44/26px при 2.2 против 24/15 при 1.0) — иначе три варианта с эффектами
+     не влезали бы даже с прокруткой; список .opts прокручивается при 2.0+ */
+  .opt .n{font-size:clamp(20px,calc(24px*var(--fscale,1)),44px);line-height:1.25;color:#e4d7ba;transition:color .2s}
+  .opt .fx{font-size:clamp(13px,calc(15px*var(--fscale,1)),26px);line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
   .opt .fx b{color:#b3a284;font-weight:500}
   .opt .fx .dep{color:#e0796a}
   .opt .pv{z-index:2;text-align:right;flex:0 0 auto;min-width:86px}
@@ -291,7 +310,9 @@
   .concard .cbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#8a6a2e}
 
   /* ФИНАЛ: две колонки — гравюра финала на половину экрана слева, справа
-     kick/заголовок/cause/текст/эпилог/хроника; кнопка закреплена и видна всегда.
+     kick/заголовок/cause/текст/эпилог «Что к этому привело»; хроника решений
+     УБРАНА — место отдано тексту концовки, он помещается целиком без прокрутки
+     при fscale до 2.2 (расчёт check_fit10.py). Кнопка закреплена и видна всегда.
      При kind=null (досрочный выход) арт-бокс скрыт — текстовая колонка на всю ширину. */
   #s-final{flex-direction:row;align-items:stretch;justify-content:flex-start;padding:154px 44px 30px;gap:52px;text-align:left}
   .finalartbox{flex:0 0 900px;min-width:0;position:relative;overflow:hidden;isolation:isolate;
@@ -300,8 +321,9 @@
     box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4)}
   #s-final .finalart{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;opacity:.97}
   .finalcol{flex:1;min-width:0;display:flex;flex-direction:column}
-  /* тело финала прокручивается при fscale=1.6, кнопка «Сыграть снова» — снаружи */
-  .finalbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  /* тело финала без прокрутки: без хроники текст целиком помещается до fscale 2.2;
+     кнопка «Сыграть снова» — снаружи тела */
+  .finalbody{flex:1;min-height:0;display:flex;flex-direction:column}
   .finalinner{margin:auto 0;display:flex;flex-direction:column}
   #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:14px}
   #s-final h2{font-size:54px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:10px}
@@ -311,12 +333,6 @@
   .epi h4{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;margin-bottom:10px;font-weight:400}
   .epi div{font-size:19px;line-height:1.45;color:#d8c9a8;padding-left:22px;position:relative;margin-bottom:6px}
   .epi div::before{content:"—";position:absolute;left:0;color:#c89b4a}
-  /* хроника компактная: одна колонка в боковой панели, своя прокрутка */
-  .chron{display:grid;grid-template-columns:1fr;gap:5px;text-align:left;width:100%;
-         border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
-         padding:14px 0;margin-bottom:18px;max-height:230px;overflow-y:auto}
-  .chron div{font-size:14px;line-height:1.4;color:#a8946f;padding-left:16px;position:relative}
-  .chron div::before{content:"·";position:absolute;left:2px;color:#b33a2b}
   #s-final .foot{display:flex;gap:26px;align-items:center;margin-top:18px;flex:0 0 auto}
 
   .endbtn{padding:12px 18px;background:none;border:1px solid rgba(233,220,192,.22);color:#a8946f;
@@ -327,9 +343,10 @@
   .endbtn.tgl.on{border-color:#c89b4a;color:#c89b4a;background:rgba(200,155,74,.12)}
   .endbtn.tgl:hover{border-color:#c89b4a;color:#c89b4a;background:rgba(200,155,74,.16)}
 
-  /* P-03: ползунок размера текста — множитель --fscale на stage (0.85..1.6).
-     Главный контент (вопрос/варианты/эффекты/подводка) масштабируется прямо;
-     вторичные экраны clamp'ятся, чтобы ничего не обрезалось на максимуме. */
+  /* P-03: ползунок размера текста — множитель --fscale на stage (0.85..2.2).
+     Главный контент (вопрос/информация о вопросе/варианты/эффекты) масштабируется
+     прямо; вторичные экраны clamp'ятся, чтобы ничего не обрезалось на максимуме;
+     при 2.0–2.2 список вариантов прокручивается (.opts overflow-y:auto). */
   /* служебная группа ведущего: два компактных этажа справа, не конкурирует
      с показателями за ширину */
   .ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
@@ -353,8 +370,8 @@
   input[type=range].fsrange::-moz-range-thumb{width:15px;height:15px;border-radius:50%;
        background:radial-gradient(60% 60% at 35% 30%,#f4e3b2,#c89b4a 60%,#8a6a2e);
        border:1px solid #5c400f}
-  .opt .cnt{font-size:calc(32px*var(--fscale,1))}
-  .opt .pct{font-size:calc(17px*var(--fscale,1))}
+  .opt .cnt{font-size:clamp(27px,calc(32px*var(--fscale,1)),52px)}
+  .opt .pct{font-size:clamp(14px,calc(17px*var(--fscale,1)),28px)}
   #s-intro p{font-size:clamp(26px,calc(30px*var(--fscale,1)),38px)}
   .concard h3{font-size:clamp(32px,calc(36px*var(--fscale,1)),44px)}
   .concard .ctext{font-size:clamp(23px,calc(25px*var(--fscale,1)),30px)}
@@ -479,7 +496,7 @@
         <div class="fsw" title="Размер текста (T — дефолт ↔ крупный)">
           <i>Размер текста</i>
           <div class="row"><span class="aa">Аа</span>
-            <input type="range" class="fsrange" id="fsRange" min="0.85" max="1.6" step="0.05" value="1">
+            <input type="range" class="fsrange" id="fsRange" min="0.85" max="2.2" step="0.05" value="1">
             <span class="aa big">Аа</span></div>
         </div>
         <div class="ctrlbtns">
@@ -550,7 +567,7 @@
   <!-- ИГРА -->
   <section class="screen" id="s-game">
     <div class="qband">
-      <div class="qk"><span>Решение совета</span><span id="qAct">Акт I · Сцена 1/5</span></div>
+      <div class="qk"><span>Решение совета</span><span id="qAct">Акт I · Сцена 1/10</span></div>
       <h3 id="qTitle"></h3>
       <div class="qscene" id="cName">Пустые торги</div>
       <div class="qlead" id="cText"></div>
@@ -587,7 +604,6 @@
           <div class="cause" id="fCause"></div>
           <div class="txt" id="fText"></div>
           <div class="epi" id="fEpi"><h4>Что к этому привело</h4><div id="fEpiList"></div></div>
-          <div class="chron" id="fChron"></div>
         </div>
       </div>
       <div class="foot">
@@ -1177,7 +1193,7 @@ const G = {
   votes:{}, players:[], bots:[], deadline:0, results:null, tie:false,
   history:[], consequence:null, final:null, ip:'', port:8000, titleSeen:true,
   fscale:(()=>{ const v = parseFloat(localStorage.getItem('smuta_fscale'));
-                return (v >= 0.85 && v <= 1.6) ? v : 1; })(),
+                return (v >= 0.85 && v <= 2.2) ? v : 1; })(),
   hold:localStorage.getItem('smuta_hold') === '1',
   pushFails:0, pollFails:0, lastPush:null, consShownAt:0
 };
@@ -1481,8 +1497,9 @@ function renderCard(card){
   $('cName').textContent = card.scene;
   $('cText').textContent = card.lead;
   $('qTitle').textContent = card.q;
-  const act = ACTS[card.act-1], inAct = ((card.round-1) % 5) + 1;
-  $('qAct').textContent = 'Акт ' + act + ' · Сцена ' + inAct + '/5';
+  const act = ACTS[card.act-1];
+  /* сквозная нумерация N/10 везде (qband, плашка арта, HUD) — без inAct/5 */
+  $('qAct').textContent = 'Акт ' + act + ' · Сцена ' + card.round + '/' + TOTAL_ROUNDS;
   $('cSceneNo').textContent = 'Сцена ' + card.round + '/' + TOTAL_ROUNDS + ' · Акт ' + act;
   $('hudSub').textContent = 'Акт ' + act + ' · сцена ' + card.round + '/' + TOTAL_ROUNDS;
   $('opts').innerHTML = card.opts.map((o,i)=>`
@@ -1881,7 +1898,8 @@ function finale(interrupted){
   $('fText').textContent = text;
   $('fEpi').style.display = epilogue.length ? '' : 'none';
   $('fEpiList').innerHTML = epilogue.map(e=>`<div>${e}</div>`).join('');
-  $('fChron').innerHTML = chronicle.map(l=>`<div>${l}</div>`).join('');
+  /* хроника решений на экране финала больше не показывается (место — тексту
+     концовки); chronicle остаётся в G.final для контракта с телефоном/сервером */
 
   show('s-final');
   pushHost();
@@ -2014,10 +2032,12 @@ async function enterLobby(){
 }
 
 /* ═══════════════ ПЕРЕКЛЮЧАТЕЛИ ═══════════════ */
-/* P-03: плавный множитель размеров через CSS-переменную --fscale (0.85..1.6) */
+/* P-03: плавный множитель размеров через CSS-переменную --fscale (0.85..2.2).
+   HUD-числа и таймер ограничены отдельно (min(fscale,1.6)/clamp), чтобы
+   фиксированный HUD 146px не раздувался на верхнем диапазоне */
 function applyFscale(){
   const v = Math.round(G.fscale*100)/100;
-  G.fscale = Math.min(1.6, Math.max(0.85, v));
+  G.fscale = Math.min(2.2, Math.max(0.85, v));
   $('stage').style.setProperty('--fscale', G.fscale);
   $('fsRange').value = G.fscale;
   localStorage.setItem('smuta_fscale', String(G.fscale));
@@ -2028,7 +2048,7 @@ function applyHold(){
 }
 /* T/Е: переключение дефолт ↔ крупный */
 function toggleBig(){
-  G.fscale = (G.fscale > 1.05) ? 1.0 : 1.5;
+  G.fscale = (G.fscale > 1.05) ? 1.0 : 2.0;
   applyFscale();
   toast(G.fscale > 1 ? 'Крупный текст (×' + G.fscale + ')' : 'Размер текста: обычный');
 }
