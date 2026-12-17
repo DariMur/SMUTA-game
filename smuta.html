@@ -162,6 +162,12 @@
   #s-intro p{font-size:30px;line-height:1.55;color:#d8c9a8;max-width:1400px}
   #s-intro .hint{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#6d6047;margin-top:34px}
   #s-intro .btn{margin-top:40px}
+  /* иллюстрация вступления: текст/кнопка в приоритете — при нехватке высоты
+     (fscale=1.6) flex-shrink сжимает ТОЛЬКО картинку, contain не режет её */
+  #s-intro>*{flex:0 0 auto}
+  #s-intro .introart{flex:0 1 auto;min-height:0;width:220px;height:220px;
+    object-fit:contain;margin-bottom:20px;
+    border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 
   /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06) */
   #s-game{padding:172px 54px 32px;flex-direction:column;gap:18px}
@@ -186,14 +192,23 @@
            position:relative;z-index:2}
   .chp-top .rnd{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(90,62,32,.7)}
   .chp-top .yr{font-size:15px;letter-spacing:.2em;color:rgba(90,62,32,.72)}
-  .chp .art{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;
+  .chp .art{flex:1 1 auto;min-height:120px;position:relative;display:flex;align-items:center;
             justify-content:center;padding:18px 0 6px}
   .chp .art .niche{position:absolute;left:16%;right:16%;top:6px;bottom:0;border:1px solid rgba(90,62,32,.22);
     border-bottom:none;border-radius:190px 190px 0 0;
     background:radial-gradient(120% 100% at 50% 100%,rgba(179,58,43,.1),transparent 72%)}
   .chp .art svg{position:relative;width:230px;height:230px;stroke:#3b2a1c;fill:none;stroke-width:2.4;
     stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-  .chp .art img{position:relative;width:250px;height:250px;object-fit:contain;opacity:.92}
+  .chp .art #cArt{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
+  /* webp-гравюра: contain — композиция двухчастная (фигуры у левого/правого края),
+     cover резал бы монаха и печать; квадрат вписывается в нишу целиком (≤340px).
+     multiply: светлый пергамент арта сливается с пергаментом карточки .chp */
+  .chp .art img{position:relative;height:100%;max-height:340px;aspect-ratio:1/1;
+    min-height:96px;max-width:100%;width:auto;
+    object-fit:contain;opacity:.96;mix-blend-mode:multiply;border-radius:2px}
+  /* SVG-fallback прежнего размера */
+  .chp .art img[src$=".svg"]{height:250px;width:250px;aspect-ratio:auto;
+    min-height:0;max-height:none;opacity:.92;mix-blend-mode:normal}
   .chp .who{padding-top:14px;border-top:1px solid rgba(90,62,32,.28);text-align:center}
   .chp .who b{display:block;font-size:calc(23px*var(--fscale,1));letter-spacing:.12em;text-transform:uppercase;
              color:#6b4a26;font-weight:700}
@@ -279,6 +294,11 @@
   #s-final h2{font-size:54px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:10px}
   #s-final .cause{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#a8946f;margin-bottom:14px}
   #s-final .txt{font-size:23px;line-height:1.5;color:#c9b99b;max-width:1240px;margin-bottom:18px}
+  /* арт финала по kind; при переполнении экрана сжимается первым, кнопка не вытесняется */
+  #s-final>*{flex:0 0 auto}
+  #s-final .finalart{flex:0 1 auto;min-height:0;width:220px;height:220px;
+    object-fit:contain;margin-bottom:16px;border-radius:4px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55)}
   .epi{width:100%;max-width:1240px;text-align:left;margin-bottom:14px}
   .epi h4{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;margin-bottom:10px;font-weight:400}
   .epi div{font-size:19px;line-height:1.45;color:#d8c9a8;padding-left:22px;position:relative;margin-bottom:6px}
@@ -500,6 +520,8 @@
 
   <!-- ВСТУПЛЕНИЕ (U-02) -->
   <section class="screen" id="s-intro">
+    <img class="introart" id="introArt" src="assets/projector/art/intro.webp" alt=""
+         onerror="this.style.display='none'">
     <div class="kick">Вступление · совет при престоле</div>
     <h2>Десять решений</h2>
     <div class="rule"></div>
@@ -537,6 +559,7 @@
 
   <!-- ФИНАЛ -->
   <section class="screen" id="s-final">
+    <img class="finalart" id="fArt" alt="" style="display:none" onerror="this.style.display='none'">
     <div class="kick" id="fKick">Итог правления</div>
     <h2 id="fTitle">Выход из Смуты</h2>
     <div class="cause" id="fCause"></div>
@@ -1388,6 +1411,26 @@ function renderBar(){
   if(G.phase === 'voting') $('barHint').textContent = (voted >= total && total > 0 ? 'все проголосовали' : 'идёт голосование') + ' · раунд ' + G.round;
 }
 
+/* ═══════════════ АРТЫ РАУНДОВ ═══════════════
+   Иллюстрации-гравюры assets/projector/art/rNN.webp (ведущий ноль) — первое
+   звено цепочки; fallback: старый SVG card.art → inline ART-иконка.
+   Поле art в STORY не меняется (контракт со сверкой check_story10_sync). */
+const ROUND_ART = Array.from({length: TOTAL_ROUNDS}, (_,i) =>
+  `assets/projector/art/r${String(i+1).padStart(2,'0')}.webp`);
+const END_ART = {coup:'assets/projector/art/end_coup.webp',
+                 debt:'assets/projector/art/end_debt.webp',
+                 bells:'assets/projector/art/end_bells.webp',
+                 freedom:'assets/projector/art/end_freedom.webp'};
+/* предзагрузка: арты локальные, но декод 1024×1024 даёт мигание при смене
+   раунда — греем следующий арт заранее (new Image().src) */
+const _artWarm = {};
+function preloadArt(src){
+  if(!src || _artWarm[src]) return;
+  const im = new Image();
+  im.src = src;
+  _artWarm[src] = im;
+}
+
 /* ═══════════════ КАРТА ═══════════════ */
 function renderCard(card){
   G.card = card;
@@ -1395,10 +1438,21 @@ function renderCard(card){
   G.tie = false;
   const img = new Image();
   img.alt = card.scene;
-  img.onerror = () => { $('cArt').innerHTML = ART[card.fallback] || ART.bread; };
-  img.src = card.art;
+  img.onerror = () => {
+    /* webp не загрузился → старый SVG → ART-иконка */
+    const svg = new Image();
+    svg.alt = card.scene;
+    svg.onerror = () => { $('cArt').innerHTML = ART[card.fallback] || ART.bread; };
+    svg.src = card.art;
+    $('cArt').innerHTML = '';
+    $('cArt').appendChild(svg);
+  };
+  img.src = ROUND_ART[card.round-1];
   $('cArt').innerHTML = '';
   $('cArt').appendChild(img);
+  /* греем арт следующей сцены; после последней — все финалы */
+  if(card.round < TOTAL_ROUNDS) preloadArt(ROUND_ART[card.round]);
+  else Object.values(END_ART).forEach(preloadArt);
   $('cName').textContent = card.scene;
   $('cText').textContent = card.lead;
   $('qTitle').textContent = card.q;
@@ -1792,6 +1846,10 @@ function finale(interrupted){
   G.final = {kind, title, cause, text, epilogue, chronicle, stats:{...s}};
 
   $('fKick').textContent = interrupted ? 'Летопись оборвана' : 'Итог правления · десять решений';
+  /* арт финала по kind (kind=null при досрочном выходе — без арта) */
+  const fa = $('fArt');
+  if(kind && END_ART[kind]){ fa.style.display = ''; fa.src = END_ART[kind]; }
+  else { fa.style.display = 'none'; fa.removeAttribute('src'); }
   $('fTitle').textContent = title;
   $('fCause').textContent = cause;
   $('fText').textContent = text;
@@ -1867,6 +1925,12 @@ function showIntro(){
   setPhase('intro');
   G.card = null; G.opts = [];
   $('introP').textContent = INTRO_TEXT;
+  /* intro.webp статичен в разметке; если раньше скрылся по onerror — вернуть;
+     заодно греем арт первой сцены, чтобы раунд 1 стартовал без мигания */
+  const ia = $('introArt');
+  ia.style.display = '';
+  if(!ia.getAttribute('src')) ia.src = 'assets/projector/art/intro.webp';
+  preloadArt(ROUND_ART[0]);
   show('s-intro');
   resetTimerFace();
   /* m-2: сброс партии идёт через ту же retry-очередь, что и pushHost —

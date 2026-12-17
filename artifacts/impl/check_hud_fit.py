@@ -133,15 +133,15 @@ for c in STORY:
 opts_need = 3 * max(104, need_max) + 2 * OPT_GAP
 row_opts_need = opts_need + BAR_H
 
-# карточка: паддинги 26+32, chp-top ≈26, иллюстрация ≥120+24, who+quote
+# карточка: паддинги 26+32, chp-top ≈26, ниша арта ≥120 (img min 96 + padding 24), who+quote
 CHP_W = 620 - 76 - 2
 worst_lead = max(STORY, key=lambda c: len(c['lead']))
 lead_lines = lines(SERIF, 19 * FS, worst_lead['lead'], CHP_W)
 worst_scene = max(STORY, key=lambda c: text_w(BOLDS, 23 * FS, c['scene'], .12, upper=True))
 scene_lines = lines(BOLDS, 23 * FS, worst_scene['scene'], CHP_W, .12, upper=True)
-who_h = 14 + scene_lines * 23 * FS * 1.2
+who_h = 14 + scene_lines * 23 * FS * 1.2 + 1     # +1 border-top .who
 quote_h = 12 + lead_lines * 19 * FS * 1.42
-row_chp_need = 26 + 32 + 26 + (120 + 24) + who_h + quote_h
+row_chp_need = 26 + 32 + 26 + 120 + who_h + quote_h
 row_need = max(row_opts_need, row_chp_need)
 
 total = PAD_TOP + q_h + GAME_GAP + row_need + PAD_BOT

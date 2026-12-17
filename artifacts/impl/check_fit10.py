@@ -71,10 +71,15 @@ scene_lines = lines(BOLDS, 23 * FS, worst_scene['scene'].upper(), CHP_W)
 who_h = 14 + scene_lines * 23 * FS * 1.2
 quote_h = 12 + lead_lines * 19 * FS * 1.42
 art_avail = ROW_H - 26 - 32 - 26 - who_h - quote_h
+# webp-гравюра: квадрат aspect-ratio 1/1, height 100% ниши (max 340, min 96),
+# object-fit contain — вписывается целиком, без обрезки фигур у краёв.
+art_box_h = max(96, art_avail - 24)
+art_shown = min(340, art_box_h)
 print(f'Карточка: подводка сцены {worst_lead["round"]} — {lead_lines} строк ({quote_h:.0f}px), '
-      f'название {scene_lines} строк; под иллюстрацию остаётся {art_avail:.0f}px (img 250px)')
+      f'название {scene_lines} строк; ниша {art_avail:.0f}px, webp показан {art_shown:.0f}px '
+      f'(contain, без обрезки; было img 250px)')
 if art_avail < 120:
-    errors.append(f'иллюстрация сжата до {art_avail:.0f}px — карточка переполнена')
+    errors.append(f'иллюстрация сжата до {art_avail-24:.0f}px — карточка переполнена')
 if lead_lines * 19 * FS * 1.42 > ROW_H * 0.45:
     errors.append('подводка занимает слишком много карточки')
 
@@ -103,13 +108,22 @@ print(f'Варианты: доступно {opt_h_avail:.0f}px на вариан
       f'(ширина текста {OPT_TEXT_W:.0f}px)')
 
 # ── вступление при 1.6: p clamp(26, 30*1.6=48, 38)=38, max-width 1400, padding 166/50 ──
+# intro.webp: 220px + margin 20; flex-shrink только у картинки — при переполнении
+# сжимается она, текст и кнопка «Продолжить» не вытесняются
 INTRO = json.loads(re.search(r'const INTRO_TEXT = (".*?");\n', HTML, re.S).group(1))
 intro_size = min(38, 30 * FS)
 intro_lines = lines(SERIF, intro_size, INTRO, 1400)
-intro_h = 166 + 50 + 15 * 1.2 + 26 + 64 * 1.2 + 36 + 1 + 36 + intro_lines * intro_size * 1.55 + 34 + 14 * 1.2 + 40 + 61
-print(f'Вступление при 1.6: {intro_lines} строк × {intro_size}px, всего ≈{intro_h:.0f}px из 1080')
-if intro_h > 1080:
-    errors.append(f'вступление не помещается: {intro_h:.0f}px')
+intro_text_h = 166 + 50 + 15 * 1.2 + 26 + 64 * 1.2 + 36 + 1 + 36 + intro_lines * intro_size * 1.55 + 34 + 14 * 1.2 + 40 + 61
+intro_art_nominal = 220 + 20
+intro_h = intro_text_h + intro_art_nominal
+intro_shown = min(intro_art_nominal, max(0, 1080 - intro_text_h))
+print(f'Вступление при 1.6: {intro_lines} строк × {intro_size}px, текст+кнопка {intro_text_h:.0f}px, '
+      f'с артом 220px ≈{intro_h:.0f}px; картинка показана {intro_shown-20:.0f}px '
+      f'(flex-shrink только у img), кнопка на месте')
+if intro_text_h > 1080:
+    errors.append(f'вступление без арта не помещается: {intro_text_h:.0f}px')
+if intro_shown - 20 < 60:
+    errors.append(f'арт вступления сжат до {intro_shown-20:.0f}px — почти не виден')
 
 # ── карточка последствий при 1.6 (clamp): h3≤44, ctext≤30, chip≤26; concard max 940 ──
 worst_c = max((o for c in STORY for o in c['opts']), key=lambda o: len(o['c']))
@@ -123,6 +137,41 @@ print(f'Последствия при 1.6: реплика {ct_lines} строк,
       f'карточка ≈{cons_h:.0f}px из max 940')
 if cons_h > 940:
     errors.append(f'карточка последствий переполнена: {cons_h:.0f}px')
+
+# ── финал при 1.6: арт 220px по kind + заголовок/эпилог/хроника/кнопка ──
+# padding s-final 154/30; тексты концовок из finale() smuta.html (худшие ветки)
+FINAL_TXT = {
+    'coup': 'Уступки самозванцу и скрытые грамоты взрастили его влияние, а раскол элиты или надлом войска открыли ему двери: сторонники Лжедмитрия сменили власть.',
+    'debt': 'Чужие обозы и печати дали передышку, но пошлины или наместники теперь зависят от внешнего покровителя. Хлеб есть в столице, но разорённые уезды ещё не оправились, а самостоятельность страны продана в рассрочку.',
+    'bells': 'Бояре и духовенство не признают государя: он остаётся на престоле, но не может объединить города и сословия. Указы пишутся, а исполнять их некому.',
+    'freedom': 'Страна сохраняет самостоятельность и получает возможность укреплять её. Но пустые житницы и озлобленный город не лечатся одним соборным словом: впереди трудное восстановление.'}
+FINAL_TITLE = {'coup': 'Дворцовый переворот', 'debt': 'Хлеб в долг',
+               'bells': 'Колокола молчат', 'freedom': 'Выход из Смуты'}
+ft_size = min(30, 23 * FS)
+fe_size = min(24, 19 * FS)
+btn_h = 16 * 1.2 + 40 + 2
+worst_opt = max((o['n'] for c in STORY for o in c['opts']), key=len)
+epi_line_h = fe_size * 1.45 + 6
+chron_col_w = (1460 - 72) / 3 - 16
+chron_rows = 4                               # 10 раундов, grid 3 колонки
+chron_worst_lines = lines(SERIF, 14, f'Раунд 10 — {worst_opt} (ход двора)', chron_col_w)
+chron_h = min(210, 14 * 2 + chron_rows * chron_worst_lines * 14 * 1.4 + (chron_rows - 1) * 5)
+final_worst = 0
+for k in FINAL_TXT:
+    t_lines = lines(SERIF, ft_size, FINAL_TXT[k], 1240)
+    h_lines = 1 if text_w(SERIF, 54, FINAL_TITLE[k]) + .1 * 54 * len(FINAL_TITLE[k]) <= 1720 else 2
+    n_epi = 4 if k == 'coup' else 3          # coup: 3 picks + строка про договор
+    epi_h = 13 + 13 * 1.2 + 10 + n_epi * epi_line_h + 14
+    h = (154 + 30 + 14 * 1.2 + 14 + h_lines * 54 * 1.1 + 10 + 15 * 1.2 + 14
+         + t_lines * ft_size * 1.5 + 18 + epi_h + chron_h + 18 + btn_h)
+    shown = min(236, max(0, 1080 - h))       # 220 img + 16 margin, flex-shrink у img
+    final_worst = max(final_worst, h)
+    print(f'Финал {k}: текст {t_lines} строк, эпилог {n_epi}, хроника {chron_rows}×{chron_worst_lines}; '
+          f'без арта {h:.0f}px, арт показан {shown-16:.0f}px из 220 (кнопка на месте)')
+    if h > 1080:
+        errors.append(f'финал {k} без арта не помещается: {h:.0f}px')
+    if shown - 16 < 60:
+        errors.append(f'арт финала {k} сжат до {shown-16:.0f}px — почти не виден')
 
 print()
 if errors:

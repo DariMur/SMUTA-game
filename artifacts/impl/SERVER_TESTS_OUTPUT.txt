@@ -27,6 +27,6 @@ test_vote_new_round_allowed_after_change (test_projector_server.ServerTest.test_
 test_voting_phase_creates_round_basket (test_projector_server.ServerTest.test_voting_phase_creates_round_basket) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 8.597s
+Ran 23 tests in 8.235s
 
 OK
