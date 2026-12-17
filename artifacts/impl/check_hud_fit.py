@@ -1,26 +1,36 @@
 #!/usr/bin/env python3
 """Расчётная проверка HUD и компоновки игрового экрана (без браузера).
 
-Диапазон ползунка расширен до 0.85..2.2 (T = дефолт ↔ 2.0). Информация о
-вопросе (.qscene 26×fs, .qlead 20×fs) растёт БЕЗ потолка, но всегда мельче
-вопроса. Вопрос ограничен потолком 110px (clamp 49..58×fs..110): без него
-3-строчный вопрос при 2.2 занял бы ~705px и вытеснил арт с вариантами.
-Кегли вариантов на верхнем диапазоне clamp'ятся (n≤44, fx≤26, cnt≤52,
-pct≤28), список .opts прокручивается (overflow-y:auto, justify:flex-start,
-.opt flex:1 0 auto без max-height) — ничего не обрезается. HUD-числа
-ограничены min(fscale,1.6) (51.2px), таймер clamp(44,50×fs,64) — HUD 146px
-не раздувается. Плашка .artmeta clamp(15,15×fs,22).
+ДВА ползунка в .ctrl (оба 0.85..2.2, шаг 0.05, в один ряд .fsrow):
+  --fscale «Вопрос · T» — вопрос/информация о вопросе/вторичные экраны/HUD;
+  --oscale «Ответы · O/Щ» — ТОЛЬКО текст вариантов (.opt .n/.fx/.k),
+  независимо от fscale (не произведение — предсказуемо для ведущего).
+Клавиши: T/Е = fscale 1.0↔2.0, O/Щ = oscale 1.0↔2.0.
 
-Проверяет при stage 1920×1080 (экран 1280×720 → scale≈0.667), fscale=1.0/1.6/2.2:
-  1. ширина HUD: brand + stats(4×мин. содержимое) + печать D + hudr + gaps ≤ 1920;
-  2. высота HUD: каждый блок ≤ 146px (HUD-множитель min(fs,1.6));
-  3. qband: вопрос (≤3 строк при 2.2 — допустимо) + название (1 строка)
-     + подводка; qscene < вопроса и qlead < qscene на ВСЕХ fscale;
-  4. сумма высот: padding-top(HUD+tline) + qband + gap + gamerow + padding-bot ≤ 1080;
-     при fscale≤1.6 варианты+bar помещаются без прокрутки; при 2.0/2.2 —
-     прокрутка .opts, каждый вариант целиком доступен (высота = содержимому);
-  5. ширина: арт-панель 680 + gap 40 + колонка вариантов ≤ 1812;
-     строка .bar не переполняется; .artmeta влезает в плашку.
+qband перестроен: название сцены — в служебной строке .qk (span#cName,
+кегль clamp(13,13×fs,16), трекинг .3em, uppercase — как у qAct); отдельной
+строки .qscene нет. Подводка .qlead увеличена 20→24px×fs БЕЗ потолка:
+всегда мельче вопроса (clamp ≤110) и заметно крупнее названия в .qk.
+
+Кегли вариантов от oscale: n clamp(20,24×os,52), fx clamp(13,15×os,32),
+буква .k clamp(44,44×os,88) (шрифт clamp(16,19×os,34)). cnt/pct остались
+на fscale (служебные счётчики голосов, не текст ответа). .opt flex:1 0 auto
+без max-height — при oscale 2.2 высота карточки растёт до буквы .k;
+список .opts прокручивается (overflow-y:auto, justify:flex-start).
+HUD-числа min(fscale,1.6), таймер clamp(44,50×fs,64) — HUD 146px не растёт;
+оба ползунка в ряд ~284px ≤ ряда кнопок ~289px — ширина HUD не изменилась.
+
+Проверяет при stage 1920×1080 (экран 1280×720 → scale≈0.667):
+  0. контракты обоих ползунков (атрибуты, localStorage, кламп, клавиши);
+  1. ширина HUD с ДВУМЯ ползунками: brand + stats + печать D + hudr ≤ 1920;
+  2. высота HUD: каждый блок ≤ 146px;
+  3. qband: вопрос ≤3 строк при 2.2; .qk (название + qAct) — одна строка;
+     иерархия вопрос > подводка > название(.qk) на всей сетке fscale;
+  4. сетка fscale 1.0/1.6/2.2 × oscale 0.85/1.0/2.2: сумма высот ≤1080,
+     варианты читаемы; прокрутка .opts там, где не влезают; при двойном
+     максимуме (fs=2.2, os=2.2) область вариантов мала — карточки целиком
+     доступны последовательной прокруткой (высота по содержимому, без обрезки);
+  5. ширина: арт 680 + gap 40 + колонка ≤ 1812; .bar/.artmeta не переполнены.
 
 Метрики — реальные шрифты с засечками (DejaVu Serif Bold / Liberation Serif),
 консервативно шире Palatino/Georgia. letter-spacing учитывается на символ.
@@ -42,16 +52,13 @@ BOLDS = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif
 
 errors = []
 
-
 def clamp(lo, v, hi):
     return max(lo, min(hi, v))
-
 
 def text_w(font, size, s, ls=0.0, upper=False):
     if upper:
         s = s.upper()
     return font.getlength(s) / 1000 * size + ls * size * len(s)
-
 
 def lines(font, size, s, width, ls=0.0, upper=False):
     n, cur = 1, ''
@@ -66,15 +73,36 @@ def lines(font, size, s, width, ls=0.0, upper=False):
             assert text_w(font, size, word, ls, upper) <= width, f'слово шире блока: {word}'
     return n
 
-
-# ══ 0. КОНТРАКТ ПОЛЗУНКА ══
-m = re.search(r'id="fsRange" min="([\d.]+)" max="([\d.]+)" step="([\d.]+)"', HTML)
-if not m or (m.group(1), m.group(2), m.group(3)) != ('0.85', '2.2', '0.05'):
-    errors.append(f'атрибуты fsRange не 0.85/2.2/0.05: {m.groups() if m else None}')
+# ══ 0. КОНТРАКТЫ ПОЛЗУНКОВ ══
+for rid in ('fsRange', 'osRange'):
+    m = re.search(r'id="' + rid + r'" min="([\d.]+)" max="([\d.]+)" step="([\d.]+)"', HTML)
+    if not m or (m.group(1), m.group(2), m.group(3)) != ('0.85', '2.2', '0.05'):
+        errors.append(f'атрибуты {rid} не 0.85/2.2/0.05: {m.groups() if m else None}')
 if 'v <= 2.2' not in HTML or 'Math.min(2.2' not in HTML:
     errors.append('валидация G.fscale не расширена до 2.2')
-if '? 1.0 : 2.0' not in HTML:
-    errors.append('клавиша T не переключает на 2.0')
+if "localStorage.getItem('smuta_oscale')" not in HTML or "localStorage.setItem('smuta_oscale'" not in HTML:
+    errors.append('oscale не сохраняется в localStorage smuta_oscale')
+if HTML.count('(v >= 0.85 && v <= 2.2)') < 2:
+    errors.append('валидация oscale из localStorage не как у fscale (0.85..2.2)')
+if HTML.count('? 1.0 : 2.0') < 2:
+    errors.append('клавиши T/O должны переключать 1.0 ↔ 2.0')
+if "e.key === 'щ'" not in HTML or "e.key === 'o'" not in HTML:
+    errors.append('клавиша O/Щ для oscale не найдена')
+if '--oscale' not in HTML or "setProperty('--oscale'" not in HTML:
+    errors.append('--oscale не выставляется на stage')
+if re.search(r'\.opt \.n\{[^}]*--fscale', HTML) or re.search(r'\.opt \.fx\{[^}]*--fscale', HTML):
+    errors.append('кегли вариантов всё ещё зависят от --fscale (должны только от --oscale)')
+if 'class="fsrow"' not in HTML:
+    errors.append('ползунки не в одном ряду .fsrow')
+# qband: название сцены в .qk (id cName сохранён), строка .qscene убрана
+if re.search(r'class="qscene"|\.qband \.qscene\{', HTML):
+    errors.append('.qscene всё ещё в разметке/CSS — название дублируется')
+if not re.search(r'class="qk"><span id="cName">', HTML):
+    errors.append('cName не перенесён в .qk')
+if 'Решение совета' in HTML:
+    errors.append('плейсхолдер «Решение совета» не заменён названием сцены')
+if not re.search(r'\.qband \.qlead\{[^}]*calc\(24px\*var\(--fscale', HTML):
+    errors.append('qlead не увеличен до 24px×fscale')
 
 # ══ 1. ШИРИНА HUD (fscale=2.2 — худший случай; val capped 1.6) ══
 FS = 2.2
@@ -87,11 +115,16 @@ brand_w = max(text_w(SERIF, 22, 'СМУТА', .22),
 dep_w = 130                                  # max-width печати
 ppl_w = max(text_w(SERIF, 34, '100'), text_w(SERIF, 10, 'участников', .16, upper=True))
 tbox_w = 108                                 # min-width / кольцо
-fsw_w = text_w(SERIF, 11, 'Аа') + 6 + 90 + 6 + text_w(SERIF, 16, 'Аа')
+# оба ползунка в ряд .fsrow (gap 12): подпись 9px ls.18 / ряд Аа—90px—Аа
+fsw1_w = max(text_w(SERIF, 11, 'Аа') + 6 + 90 + 6 + text_w(SERIF, 16, 'Аа'),
+             text_w(SERIF, 9, 'Вопрос · T', .18, upper=True))
+fsw2_w = max(text_w(SERIF, 11, '≡Аа') + 6 + 90 + 6 + text_w(SERIF, 16, 'Аа'),
+             text_w(SERIF, 9, 'Ответы · O', .18, upper=True))
+fsrow_w = fsw1_w + 12 + fsw2_w
 btn_w = lambda s: text_w(SERIF, 10.5, s, .12, upper=True) + 24 + 2
 ctrlbtns_w = btn_w('Держать итоги') + 8 + max(btn_w('Завершить'), btn_w('Сброс участников'),
                                              btn_w('Точно сбросить?'))
-ctrl_w = max(fsw_w, ctrlbtns_w, text_w(SERIF, 9, 'Размер текста', .18, upper=True))
+ctrl_w = max(fsrow_w, ctrlbtns_w)
 hudr_w = ppl_w + tbox_w + ctrl_w + 2 * HUD_GAP
 stats_avail = HUD_INNER - brand_w - dep_w - hudr_w - N_GAPS * HUD_GAP
 stat_avail = (stats_avail - 3 * 18) / 4      # gap 18 между показателями
@@ -103,6 +136,8 @@ stat_st_need = max(text_w(SERIF, 14, w, .12, upper=True) for w in ('критич
 print(f'HUD ширина (fs={FS}, val capped {HUD_FS}): brand {brand_w:.0f} + stats {stats_avail:.0f} '
       f'(по {stat_avail:.0f} на показатель) + печать {dep_w} + hudr {hudr_w:.0f} '
       f'+ gaps {N_GAPS*HUD_GAP} = {HUD_INNER} из {HUD_INNER}')
+print(f'.ctrl: ряд двух ползунков {fsrow_w:.0f}px (Вопрос {fsw1_w:.0f} + Ответы {fsw2_w:.0f} + gap 12), '
+      f'ряд кнопок {ctrlbtns_w:.0f}px → ctrl {ctrl_w:.0f}px (ширина HUD не выросла)')
 if stat_avail < stat_top_need:
     errors.append(f'показателю мало ширины: {stat_avail:.0f} < {stat_top_need:.0f}')
 if stat_avail < stat_st_need:
@@ -115,7 +150,7 @@ timer_size = clamp(44, 50 * FS, 64)          # .timer clamp — потолок 6
 tbox_h = 108 + 2 + 9 * 1.2
 ppl_h = 34 * 1.2 + 10 * 1.2
 btn_h = 10.5 * 1.2 + 16 + 2
-ctrl_h = (9 * 1.2 + 2 + 22) + 7 + btn_h
+ctrl_h = (9 * 1.2 + 2 + 22) + 7 + btn_h      # ползунки в один ряд — этаж не добавился
 print(f'HUD высота {HUD_H}: stat при fs={FS} (val {val_size:.1f}px) ≈{stat_h:.0f}, '
       f'таймер {timer_size:.0f}px в кольце ≈{tbox_h:.0f}, участники ≈{ppl_h:.0f}, .ctrl ≈{ctrl_h:.0f}')
 for name, h in (('stat', stat_h), ('tbox', tbox_h), ('ppl', ppl_h), ('ctrl', ctrl_h)):
@@ -124,7 +159,7 @@ for name, h in (('stat', stat_h), ('tbox', tbox_h), ('ppl', ppl_h), ('ctrl', ctr
 if timer_size > 108:
     errors.append(f'таймер {timer_size:.0f}px шире кольца 108px')
 
-# ══ 3–5. ИГРОВОЙ ЭКРАН при fscale=1.0, 1.6 и 2.2 ══
+# ══ 3–5. ИГРОВОЙ ЭКРАН: сетка fscale × oscale ══
 TLINE_H = 16
 PAD_TOP = 172                                # s-game padding-top (HUD+tline+зазор 10)
 PAD_BOT = 32
@@ -134,7 +169,6 @@ Q_W = GAME_W - 88 - 2 - 6                    # паддинги 44×2, борд�
 ART_W = 680                                  # .artpane flex-basis
 ROW_GAP = 40
 COL_W = GAME_W - ART_W - ROW_GAP
-OPT_TEXT_W = COL_W - 32 - 12 - 44 - 12 - 86 - 2   # padding 16×2, gap 12×2, k 44, pv 86, border 2
 BAR_H = 52 + 12 + 12                         # min-height 52 + padding-top 12 + margin-top 12
 OPT_GAP = 14
 OPT_MIN = 104                                # .opt min-height (max-height убран)
@@ -146,64 +180,38 @@ if ART_W + ROW_GAP + COL_W > GAME_W:
 for FS in (1.0, 1.6, 2.2):
     print(f'\n── fscale={FS} ──')
     Q_SIZE = clamp(49, 58 * FS, 110)         # .qband h3 clamp(49, 58×fs, 110)
-    SC_SIZE = 26 * FS                        # .qscene — без потолка
-    LEAD_SIZE = 20 * FS                      # .qlead — без потолка (clamp снят)
-    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk clamp(13, 13×fs, 16)
-    N_SIZE = clamp(20, 24 * FS, 44)          # .opt .n clamp
-    FX_SIZE = clamp(13, 15 * FS, 26)         # .opt .fx clamp
+    LEAD_SIZE = 24 * FS                      # .qlead — увеличен, без потолка
+    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk: название сцены + qAct
     META_SIZE = clamp(15, 15 * FS, 22)       # .artmeta clamp
-    # пропорции: информация о вопросе всегда мельче вопроса
-    if not (SC_SIZE < Q_SIZE and LEAD_SIZE < SC_SIZE):
-        errors.append(f'fs{FS}: нарушена иерархия вопрос {Q_SIZE:.0f} > название {SC_SIZE:.0f} > подводка {LEAD_SIZE:.0f}')
+    # иерархия: вопрос > подводка > служебное название в .qk
+    if not (Q_SIZE > LEAD_SIZE > QK_SIZE):
+        errors.append(f'fs{FS}: иерархия вопрос {Q_SIZE:.0f} > подводка {LEAD_SIZE:.0f} > название(.qk) {QK_SIZE:.0f} нарушена')
     worst_q = max(STORY, key=lambda c: text_w(BOLD, Q_SIZE, c['q'], .015))
     q_lines = lines(BOLD, Q_SIZE, worst_q['q'], Q_W, .015)
-    # qband: padding 14+16, border 2, qk, h3 mt6, qscene mt8 lh1.2, qlead mt6 lh1.4
-    q_h = 14 + 16 + QK_SIZE * 1.2 + 6 + q_lines * Q_SIZE * 1.14 + 8 + SC_SIZE * 1.2 + 6 + LEAD_SIZE * 1.4 + 2
-    q_h_worst = q_h
+    # qband: padding 14+16, border 2, qk, h3 mt6 lh1.14, qlead mt6 lh1.4 (без .qscene)
+    q_h_worst = 0
     for c in STORY:
         ln = lines(BOLD, Q_SIZE, c['q'], Q_W, .015)
         if ln > 3:
             errors.append(f'fs{FS}: вопрос сцены {c["round"]}: {ln} строк (>3)')
-        sl = lines(BOLDS, SC_SIZE, c['scene'], Q_W, .1, upper=True)
-        if sl > 1:
-            errors.append(f'fs{FS}: название сцены {c["round"]}: {sl} строк в qband')
+        qk_need = (text_w(SERIF, QK_SIZE, c['scene'], .3, upper=True) + 20
+                   + text_w(SERIF, QK_SIZE, 'Акт II · Сцена 10/10', .3, upper=True))
+        if qk_need > Q_W:
+            errors.append(f'fs{FS}: .qk (название «{c["scene"]}» + qAct) не влезает: {qk_need:.0f} > {Q_W}')
         ll = lines(SERIF, LEAD_SIZE, c['lead'], Q_W)
-        h_c = 14 + 16 + QK_SIZE * 1.2 + 6 + ln * Q_SIZE * 1.14 + 8 + SC_SIZE * 1.2 + 6 + ll * LEAD_SIZE * 1.4 + 2
+        h_c = 14 + 16 + QK_SIZE * 1.2 + 6 + ln * Q_SIZE * 1.14 + 6 + ll * LEAD_SIZE * 1.4 + 2
         q_h_worst = max(q_h_worst, h_c)
     q_h = q_h_worst
-    print(f'qband: вопрос «{worst_q["q"]}» {q_lines} строк ({Q_SIZE:.0f}px) + название {SC_SIZE:.1f}px '
-          f'+ подводка {LEAD_SIZE:.1f}px → худший блок {q_h:.0f}px')
+    print(f'qband: вопрос «{worst_q["q"]}» {q_lines} строк ({Q_SIZE:.0f}px) + подводка {LEAD_SIZE:.1f}px '
+          f'(название в .qk {QK_SIZE:.1f}px) → худший блок {q_h:.0f}px')
 
     row_avail = 1080 - PAD_TOP - q_h - GAME_GAP - PAD_BOT
-    # варианты: 3×max(min 104, содержимое) + 2 gap + bar; .opt flex:1 0 auto
-    need_max = 0
-    opts_need_worst = 0
-    for c in STORY:
-        s = 0
-        for o in c['opts']:
-            n_lines = lines(SERIF, N_SIZE, o['n'], OPT_TEXT_W)
-            parts = [f'{NAMES[k]} {"+" if v>0 else "−"}{abs(v)}' for k, v in o['e'].items() if k != 'D']
-            if 'D' in o['e']:
-                parts.append('внешняя зависимость')
-            fx_lines = lines(SERIF, FX_SIZE, ', '.join(parts), OPT_TEXT_W)
-            need = 16 + n_lines * N_SIZE * 1.25 + 6 + fx_lines * FX_SIZE * 1.35 + 2
-            need_max = max(need_max, need)
-            s += max(OPT_MIN, need)
-        opts_need_worst = max(opts_need_worst, s + 2 * OPT_GAP)
     opts_area = row_avail - BAR_H
-    opt_h_avail = (opts_area - 2 * OPT_GAP) / 3
-    scroll = opts_need_worst > opts_area
-    # арт-панель: паддинги 14×2, гравюра contain во всю область
     art_inner_w = ART_W - 28
     art_inner_h = row_avail - 28
-    art_shown = min(art_inner_w, art_inner_h)   # квадратная гравюра, contain
+    art_shown = min(art_inner_w, art_inner_h)
     total = PAD_TOP + q_h + GAME_GAP + row_avail + PAD_BOT
-    print(f'Ширина: арт {ART_W} + gap {ROW_GAP} + варианты {COL_W} = {GAME_W} из {GAME_W}; '
-          f'текст варианта {OPT_TEXT_W:.0f}px')
-    print(f'Варианты: n {N_SIZE:.1f}px / fx {FX_SIZE:.1f}px, максимум требуется {need_max:.0f}px '
-          f'(min {OPT_MIN}), сумма худшей сцены {opts_need_worst:.0f}px, область {opts_area:.0f}px '
-          f'({opt_h_avail:.0f}px на вариант) — '
-          f'{"ПРОКРУТКА .opts (все варианты целиком доступны)" if scroll else "помещаются без прокрутки"}')
+    print(f'Ширина: арт {ART_W} + gap {ROW_GAP} + варианты {COL_W} = {GAME_W} из {GAME_W}')
     print(f'Арт-панель: область {art_inner_w:.0f}×{art_inner_h:.0f}, гравюра показана {art_shown:.0f}px '
           f'(contain, без обрезки)')
     print(f'СУММА: {PAD_TOP} + qband {q_h:.0f} + gap {GAME_GAP} + row {row_avail:.0f} + низ {PAD_BOT} '
@@ -212,34 +220,17 @@ for FS in (1.0, 1.6, 2.2):
         errors.append(f'fs{FS}: qband съел всю строку')
     if total > 1080:
         errors.append(f'fs{FS}: сумма высот {total:.0f} > 1080')
-    if FS <= 1.6:
-        # на прежнем диапазоне прокрутки быть не должно (поведение не регрессировало)
-        if scroll:
-            errors.append(f'fs{FS}: варианты требуют прокрутки на прежнем диапазоне')
-        if need_max > opt_h_avail:
-            errors.append(f'fs{FS}: варианту нужно {need_max:.0f}px, доступно {opt_h_avail:.0f}px')
-        if art_shown < 380:
-            errors.append(f'fs{FS}: гравюра сжата до {art_shown:.0f}px — не заметна издалека')
-    else:
-        # верхний диапазон: прокрутка допустима, но каждый вариант должен быть
-        # целиком доступен (высота по содержимому) и область — не нулевая
-        if opts_area < OPT_MIN:
-            errors.append(f'fs{FS}: область вариантов {opts_area:.0f}px меньше минимальной карточки {OPT_MIN}')
-        if not scroll:
-            errors.append(f'fs{FS}: ожидалась прокрутка .opts (проверить модель)')
-        if need_max < 120:
-            errors.append(f'fs{FS}: вариант подозрительно мал ({need_max:.0f}px) — текст unreadable?')
-        if art_shown < 100:
-            errors.append(f'fs{FS}: гравюра {art_shown:.0f}px — панель фактически исчезла')
+    if FS <= 1.6 and art_shown < 380:
+        errors.append(f'fs{FS}: гравюра сжата до {art_shown:.0f}px — не заметна издалека')
+    if FS > 1.6 and art_shown < 100:
+        errors.append(f'fs{FS}: гравюра {art_shown:.0f}px — панель фактически исчезла')
     if PAD_TOP < HUD_H + TLINE_H:
         errors.append('контент залезает под HUD+tline')
-    # плашка .artmeta поверх картинки
     meta_need = (text_w(SERIF, META_SIZE, 'Раунд 10', .22, upper=True)
                  + text_w(SERIF, META_SIZE, 'Сцена 10/10 · Акт II', .16) + 16 + 36 + 2)
     if meta_need > art_inner_w:
         errors.append(f'fs{FS}: .artmeta {meta_need:.0f}px шире панели {art_inner_w}')
     print(f'.artmeta: {meta_need:.0f}px из {art_inner_w} (кегль {META_SIZE:.1f}px)')
-    # строка .bar: явка + dots(24) + endbtn + подсказка, gap 20×2 (фикс. кегли)
     dots_w = 24 * 9 + 23 * 6
     l_w = text_w(SERIF, 15, 'Явка', .14, upper=True) + 14 + text_w(SERIF, 15, '100 / 100') + 14 + dots_w
     end_w = text_w(SERIF, 11.5, 'Завершить голосование', .18, upper=True) + 36 + 2
@@ -251,16 +242,71 @@ for FS in (1.0, 1.6, 2.2):
     print(f'.bar: явка+dots {l_w:.0f} + endbtn {end_w:.0f} + подсказка {r_w:.0f} + gaps 40 '
           f'= {bar_need:.0f}px из {COL_W}')
 
-# иерархия кеглей на всей сетке ползунка (шаг 0.05)
+    # ── варианты: кегли ТОЛЬКО от oscale ──
+    for OS in (0.85, 1.0, 2.2):
+        N_SIZE = clamp(20, 24 * OS, 52)      # .opt .n — только --oscale
+        FX_SIZE = clamp(13, 15 * OS, 32)     # .opt .fx — только --oscale
+        KW = clamp(44, 44 * OS, 88)          # буква .k соразмерна oscale
+        OPT_TEXT_W = COL_W - 32 - 12 - KW - 12 - 86 - 2
+        need_max = 0
+        opts_need_worst = 0
+        for c in STORY:
+            s = 0
+            for o in c['opts']:
+                n_lines = lines(SERIF, N_SIZE, o['n'], OPT_TEXT_W)
+                parts = [f'{NAMES[k]} {"+" if v>0 else "−"}{abs(v)}' for k, v in o['e'].items() if k != 'D']
+                if 'D' in o['e']:
+                    parts.append('внешняя зависимость')
+                fx_lines = lines(SERIF, FX_SIZE, ', '.join(parts), OPT_TEXT_W)
+                need = 16 + n_lines * N_SIZE * 1.25 + 6 + fx_lines * FX_SIZE * 1.35 + 2
+                need = max(need, KW + 16 + 2)   # карточка не ниже буквы .k + padding
+                need_max = max(need_max, need)
+                s += max(OPT_MIN, need)
+            opts_need_worst = max(opts_need_worst, s + 2 * OPT_GAP)
+        scroll = opts_need_worst > opts_area
+        opt_h_avail = (opts_area - 2 * OPT_GAP) / 3
+        print(f'  oscale={OS}: n {N_SIZE:.1f}px / fx {FX_SIZE:.1f}px / буква {KW:.0f}px, '
+              f'максимум карточке {need_max:.0f}px, сумма худшей сцены {opts_need_worst:.0f}px, '
+              f'область {opts_area:.0f}px — '
+              f'{"ПРОКРУТКА .opts" if scroll else "помещаются без прокрутки"}')
+        if N_SIZE < 20 or FX_SIZE < 13:
+            errors.append(f'fs{FS} os{OS}: кегль варианта нечитаем ({N_SIZE:.1f}/{FX_SIZE:.1f})')
+        if opts_area < OPT_MIN:
+            errors.append(f'fs{FS} os{OS}: область вариантов {opts_area:.0f}px меньше минимальной карточки {OPT_MIN}')
+        if FS <= 1.6 and OS <= 1.0:
+            # прежний диапазон без регрессий: три варианта без прокрутки
+            if scroll:
+                errors.append(f'fs{FS} os{OS}: варианты требуют прокрутки на прежнем диапазоне')
+            if need_max > opt_h_avail:
+                errors.append(f'fs{FS} os{OS}: варианту нужно {need_max:.0f}px, доступно {opt_h_avail:.0f}px')
+        if FS == 2.2 and OS == 2.2:
+            # двойной максимум: область мала, карточка выше области —
+            # допустимо ТОЛЬКО потому, что .opt flex:1 0 auto без max-height:
+            # каждая карточка целиком доступна последовательной прокруткой
+            if not scroll:
+                errors.append('fs2.2 os2.2: ожидалась прокрутка .opts')
+            if need_max <= opts_area:
+                pass  # ещё лучше — карточка влезает целиком
+            else:
+                print(f'    двойной максимум: карточка {need_max:.0f}px > области {opts_area:.0f}px — '
+                      f'целиком доступна последовательной прокруткой (высота по содержимому, '
+                      f'overflow:hidden карточки не режет: высота не ограничена)')
+        elif need_max > opts_area:
+            errors.append(f'fs{FS} os{OS}: карточка {need_max:.0f}px выше области {opts_area:.0f}px '
+                          f'вне двойного максимума')
+        if OS == 2.2 and need_max < 120:
+            errors.append(f'fs{FS} os{OS}: вариант подозрительно мал ({need_max:.0f}px)')
+
+# иерархия кеглей на всей сетке fscale (шаг 0.05): вопрос > подводка > .qk
 fs = 0.85
 while fs <= 2.2001:
     q = clamp(49, 58 * fs, 110)
-    sc = 26 * fs
-    le = 20 * fs
-    if not (sc < q and le < sc):
-        errors.append(f'fs{fs:.2f}: иерархия нарушена (q {q:.1f}, scene {sc:.1f}, lead {le:.1f})')
+    le = 24 * fs
+    qk = clamp(13, 13 * fs, 16)
+    if not (q > le > qk):
+        errors.append(f'fs{fs:.2f}: иерархия нарушена (q {q:.1f}, lead {le:.1f}, qk {qk:.1f})')
     fs += 0.05
-print('\nИерархия вопрос > название > подводка проверена на всей сетке 0.85..2.2 (шаг 0.05)')
+print('\nИерархия вопрос > подводка > название(.qk) проверена на всей сетке 0.85..2.2 (шаг 0.05)')
 
 print()
 if errors:
@@ -268,8 +314,9 @@ if errors:
     for e in errors:
         print(' -', e)
     sys.exit(1)
-print('ИТОГ: ползунок 0.85..2.2 (T→2.0); HUD без налезаний (val capped min(fs,1.6), '
-      'таймер ≤64px в кольце 108); при 1280×720 и fscale=1.0/1.6 qband+арт+варианты+bar '
-      'помещаются в 1080 без прокрутки; при 2.2 вопрос ≤3 строк (потолок 110px), '
-      'название/подводка растут без потолка и мельче вопроса, варианты читаемы '
-      '(n 44px/fx 26px) и целиком доступны через прокрутку .opts; .artmeta и .bar не переполнены.')
+print('ИТОГ: два ползунка 0.85..2.2 в один ряд .ctrl (T/Е — вопрос/интерфейс, O/Щ — ответы, '
+      'независимый --oscale); ширина HUD не выросла (ряд ползунков ≤ ряда кнопок), высота ≤146; '
+      'название сцены в .qk без дубля, подводка 24×fs (при 2.2 ≈52.8px) мельче вопроса ≤110 и '
+      'крупнее названия; при fs×os 1.0/1.6×≤1.0 всё без прокрутки, при больших значениях '
+      '.opts прокручивается — варианты читаемы (n до 52px / fx до 32px) и целиком доступны; '
+      'суммы высот ≤1080 на всей сетке fs 1.0/1.6/2.2 × os 0.85/1.0/2.2.')

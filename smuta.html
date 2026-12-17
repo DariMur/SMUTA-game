@@ -178,8 +178,9 @@
   #s-intro .btn{margin-top:26px;flex:0 0 auto;align-self:flex-start}
 
   /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06).
-     Название сцены и подводка переехали сюда из бывшей карточки .chp:
-     вторая строка мельче вопроса, третья (подводка) ещё мельче. */
+     В служебной строке .qk слева название сцены (span#cName), справа qAct;
+     под вопросом — увеличенная подводка .qlead (24×fs). Отдельной строки
+     .qscene больше нет — название не дублируется. */
   #s-game{padding:172px 54px 32px;flex-direction:column;gap:18px}
   .qband{flex:0 0 auto;position:relative;padding:14px 44px 16px;
          border:1px solid rgba(200,155,74,.55);
@@ -195,14 +196,14 @@
   .qband h3{font-size:clamp(49px,calc(58px*var(--fscale,1)),110px);font-weight:600;letter-spacing:.015em;
          color:#f7eed8;margin-top:6px;line-height:1.14;
          text-shadow:0 2px 30px rgba(200,155,74,.35)}
-  /* информация о вопросе растёт вместе с --fscale БЕЗ потолка, но всегда
-     мельче вопроса: название 26×fs (~0.45 базового вопроса 58×fs), подводка
-     20×fs (~0.77 названия). При 2.2: вопрос 110px, название 57px, подводка 44px.
-     qband растёт — арт-панель и варианты ужимаются адаптивно, .opts скроллится */
-  .qband .qscene{margin-top:8px;font-size:calc(26px*var(--fscale,1));line-height:1.2;
-         font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c89b4a}
-  .qband .qlead{margin-top:6px;font-size:calc(20px*var(--fscale,1));
-         line-height:1.4;color:#bfae8d}
+  /* название сцены переехало в служебную строку .qk (span#cName, тот же кегль/
+     трекинг/uppercase/цвет, что у qAct) — отдельной строки .qscene больше нет.
+     Подводка — главный текст о событии: базовый кегль поднят 20→24px×fs,
+     растёт БЕЗ потолка, но всегда мельче вопроса (clamp ≤110) и заметно
+     крупнее служебного названия в .qk (≤16px). При 2.2: вопрос 110, подводка
+     52.8. qband растёт — арт-панель и варианты ужимаются, .opts скроллится */
+  .qband .qlead{margin-top:6px;font-size:calc(24px*var(--fscale,1));
+        line-height:1.4;color:#bfae8d}
   .gamerow{flex:1;display:flex;gap:40px;min-height:0}
   /* АРТ-ПАНЕЛЬ: бывшая пергаментная карточка убрана как контейнер — вся левая
      область отдана гравюре от низа qband до низа экрана. Пергаментная подложка
@@ -226,27 +227,33 @@
   .artmeta .yr{font-size:clamp(15px,calc(15px*var(--fscale,1)),22px);letter-spacing:.16em;color:#d8c9a8}
 
   .col{flex:1;display:flex;flex-direction:column;min-width:0}
-  /* при большом fscale (2.0–2.2) qband съедает высоту — варианты прокручиваются;
-     flex-start обязателен: с center переполнение сверху недоступно скроллом */
+  /* при большом fscale (2.0–2.2) или oscale qband/варианты съедают высоту —
+     список прокручивается; flex-start обязателен: с center переполнение
+     сверху недоступно скроллом */
   .opts{display:flex;flex-direction:column;gap:14px;justify-content:flex-start;flex:1;min-height:0;
         overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(200,155,74,.5) transparent}
   /* flex:1 0 auto + min-height:104 — вариант не сжимается ниже содержимого
-     и буквы .k (44+16+2); max-height убран чтобы ничего не обрезалось;
-     при fscale≤1.6 три варианта помещаются без прокрутки как раньше,
-     при 2.0–2.2 список .opts прокручивается целиком */
+     и буквы .k (44..88px + padding); max-height убран чтобы ничего не обрезалось;
+     при умеренных fscale/oscale три варианта помещаются без прокрутки,
+     иначе список .opts прокручивается целиком */
   .opt{position:relative;display:flex;align-items:center;gap:12px;padding:8px 16px;
        border:1px solid rgba(233,220,192,.2);background:rgba(233,220,192,.03);
        transition:border-color .2s,background .2s;overflow:hidden;
        flex:1 0 auto;min-height:104px}
-  .opt .k{flex:0 0 44px;height:44px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
-        display:flex;align-items:center;justify-content:center;font-size:19px;z-index:2;
-        transition:all .2s}
+  /* буква варианта соразмерна --oscale (44..88px, шрифт 16..34): при 0.85
+     остаётся 44px как раньше, при 2.2 — 88px, карточка растёт по содержимому */
+  .opt{--kw:clamp(44px,calc(44px*var(--oscale,1)),88px)}
+  .opt .k{flex:0 0 var(--kw);height:var(--kw);border:1px solid rgba(200,155,74,.45);color:#c89b4a;
+       display:flex;align-items:center;justify-content:center;
+       font-size:clamp(16px,calc(19px*var(--oscale,1)),34px);z-index:2;
+       transition:all .2s}
   .opt .mid{flex:1;min-width:0;z-index:2}
-  /* кегли вариантов на верхнем диапазоне ограничены (текст остаётся крупным:
-     44/26px при 2.2 против 24/15 при 1.0) — иначе три варианта с эффектами
-     не влезали бы даже с прокруткой; список .opts прокручивается при 2.0+ */
-  .opt .n{font-size:clamp(20px,calc(24px*var(--fscale,1)),44px);line-height:1.25;color:#e4d7ba;transition:color .2s}
-  .opt .fx{font-size:clamp(13px,calc(15px*var(--fscale,1)),26px);line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
+  /* кегли вариантов зависят ТОЛЬКО от --oscale (второй ползунок «Ответы»,
+     независимо от --fscale): ведущий отдельно настраивает читаемость ответов.
+     Потолки подняты до 52/32 (при oscale 2.2 clamp ограничит 52.8/33);
+     список .opts прокручивается, когда варианты не влезают по высоте */
+  .opt .n{font-size:clamp(20px,calc(24px*var(--oscale,1)),52px);line-height:1.25;color:#e4d7ba;transition:color .2s}
+  .opt .fx{font-size:clamp(13px,calc(15px*var(--oscale,1)),32px);line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
   .opt .fx b{color:#b3a284;font-weight:500}
   .opt .fx .dep{color:#e0796a}
   .opt .pv{z-index:2;text-align:right;flex:0 0 auto;min-width:86px}
@@ -344,14 +351,17 @@
   .endbtn.tgl:hover{border-color:#c89b4a;color:#c89b4a;background:rgba(200,155,74,.16)}
 
   /* P-03: ползунок размера текста — множитель --fscale на stage (0.85..2.2).
-     Главный контент (вопрос/информация о вопросе/варианты/эффекты) масштабируется
-     прямо; вторичные экраны clamp'ятся, чтобы ничего не обрезалось на максимуме;
-     при 2.0–2.2 список вариантов прокручивается (.opts overflow-y:auto). */
+     Вопрос/информация о вопросе/вторичные экраны масштабируются от --fscale;
+     текст вариантов ответа — ТОЛЬКО от --oscale (второй ползунок «Ответы»,
+     независимый, тот же диапазон 0.85..2.2, клавиша O/Щ). Вторичные экраны
+     clamp'ятся; когда варианты не влезают — .opts прокручивается. */
   /* служебная группа ведущего: два компактных этажа справа, не конкурирует
-     с показателями за ширину */
+     с показателями за ширину; оба ползунка в один ряд (.fsrow, суммарно
+     ~284px ≤ ряда кнопок ~289px — ширина HUD не растёт) */
   .ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:0 0 auto}
   .ctrlbtns{display:flex;gap:8px}
   .hud .endbtn{padding:8px 12px;font-size:10.5px;letter-spacing:.12em}
+  .fsrow{display:flex;gap:12px;align-items:flex-end}
   .fsw{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
   .fsw i{font-style:normal;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#7d6c52}
   .fsw .row{display:flex;align-items:center;gap:6px}
@@ -493,11 +503,19 @@
         <i id="tlabel">секунд</i>
       </div>
       <div class="ctrl">
-        <div class="fsw" title="Размер текста (T — дефолт ↔ крупный)">
-          <i>Размер текста</i>
-          <div class="row"><span class="aa">Аа</span>
-            <input type="range" class="fsrange" id="fsRange" min="0.85" max="2.2" step="0.05" value="1">
-            <span class="aa big">Аа</span></div>
+        <div class="fsrow">
+          <div class="fsw" title="Размер текста вопроса и интерфейса (T — дефолт ↔ крупный)">
+            <i>Вопрос · T</i>
+            <div class="row"><span class="aa">Аа</span>
+              <input type="range" class="fsrange" id="fsRange" min="0.85" max="2.2" step="0.05" value="1">
+              <span class="aa big">Аа</span></div>
+          </div>
+          <div class="fsw" title="Размер текста ответов (O/Щ — дефолт ↔ крупный)">
+            <i>Ответы · O</i>
+            <div class="row"><span class="aa">≡Аа</span>
+              <input type="range" class="fsrange" id="osRange" min="0.85" max="2.2" step="0.05" value="1">
+              <span class="aa big">Аа</span></div>
+          </div>
         </div>
         <div class="ctrlbtns">
           <button class="endbtn tgl" id="bHold" title="Держать карточку итогов до команды (H)">Держать итоги</button>
@@ -567,9 +585,8 @@
   <!-- ИГРА -->
   <section class="screen" id="s-game">
     <div class="qband">
-      <div class="qk"><span>Решение совета</span><span id="qAct">Акт I · Сцена 1/10</span></div>
+      <div class="qk"><span id="cName">Пустые торги</span><span id="qAct">Акт I · Сцена 1/10</span></div>
       <h3 id="qTitle"></h3>
-      <div class="qscene" id="cName">Пустые торги</div>
       <div class="qlead" id="cText"></div>
     </div>
     <div class="gamerow">
@@ -1193,6 +1210,8 @@ const G = {
   votes:{}, players:[], bots:[], deadline:0, results:null, tie:false,
   history:[], consequence:null, final:null, ip:'', port:8000, titleSeen:true,
   fscale:(()=>{ const v = parseFloat(localStorage.getItem('smuta_fscale'));
+                return (v >= 0.85 && v <= 2.2) ? v : 1; })(),
+  oscale:(()=>{ const v = parseFloat(localStorage.getItem('smuta_oscale'));
                 return (v >= 0.85 && v <= 2.2) ? v : 1; })(),
   hold:localStorage.getItem('smuta_hold') === '1',
   pushFails:0, pollFails:0, lastPush:null, consShownAt:0
@@ -2042,6 +2061,15 @@ function applyFscale(){
   $('fsRange').value = G.fscale;
   localStorage.setItem('smuta_fscale', String(G.fscale));
 }
+/* второй ползунок «Ответы»: --oscale масштабирует ТОЛЬКО текст вариантов
+   (.opt .n/.fx/.k), независимо от --fscale; валидация/кламп как у fscale */
+function applyOscale(){
+  const v = Math.round(G.oscale*100)/100;
+  G.oscale = Math.min(2.2, Math.max(0.85, v));
+  $('stage').style.setProperty('--oscale', G.oscale);
+  $('osRange').value = G.oscale;
+  localStorage.setItem('smuta_oscale', String(G.oscale));
+}
 function applyHold(){
   $('bHold').classList.toggle('on', G.hold);
   localStorage.setItem('smuta_hold', G.hold ? '1' : '0');
@@ -2051,6 +2079,12 @@ function toggleBig(){
   G.fscale = (G.fscale > 1.05) ? 1.0 : 2.0;
   applyFscale();
   toast(G.fscale > 1 ? 'Крупный текст (×' + G.fscale + ')' : 'Размер текста: обычный');
+}
+/* O/Щ: переключение дефолт ↔ крупный ТОЛЬКО для текста ответов */
+function toggleBigOpts(){
+  G.oscale = (G.oscale > 1.05) ? 1.0 : 2.0;
+  applyOscale();
+  toast(G.oscale > 1 ? 'Крупные ответы (×' + G.oscale + ')' : 'Ответы: обычный размер');
 }
 function toggleHold(){ G.hold = !G.hold; applyHold(); toast(G.hold ? 'Итоги держатся до команды' : 'Итоги идут автоматически (10 с)'); }
 
@@ -2063,6 +2097,7 @@ $('bEnd').onclick = askEnd;
 $('bIntro').onclick = () => { if(G.phase === 'intro') nextCard(); };
 $('bCon').onclick = () => { advanceCons(); };
 $('fsRange').oninput = e => { G.fscale = parseFloat(e.target.value); applyFscale(); };
+$('osRange').oninput = e => { G.oscale = parseFloat(e.target.value); applyOscale(); };
 $('bHold').onclick = toggleHold;
 /* двойной клик безопасен: closeVoting сам игнорирует вызов вне фазы voting */
 $('bEndVote').onclick = () => { closeVoting(); };
@@ -2073,6 +2108,8 @@ document.addEventListener('keydown', e=>{
     else document.exitFullscreen?.();
   }
   if(e.key === 't' || e.key === 'T' || e.key === 'е' || e.key === 'Е'){ toggleBig(); }
+  /* O/Щ: крупный текст ответов (не конфликтует с V/М, Enter/пробел, Esc, F) */
+  if(e.key === 'o' || e.key === 'O' || e.key === 'щ' || e.key === 'Щ'){ toggleBigOpts(); }
   if(e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р'){ toggleHold(); }
   /* V/М: досрочно закрыть голосование (Enter/пробел заняты интро/последствиями) */
   if(e.key === 'v' || e.key === 'V' || e.key === 'м' || e.key === 'М'){
@@ -2098,6 +2135,7 @@ addEventListener('resize', fit);
   buildRim();
   renderStats();
   applyFscale();
+  applyOscale();
   applyHold();
   setPhase('lobby');                     // титул: кнопка завершения скрыта (n-3)
   await netInit();

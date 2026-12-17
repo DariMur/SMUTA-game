@@ -8,12 +8,14 @@ Liberation Serif для текстов — консервативная заме
 Перенос по словам, как в браузере.
 
 Компоновка:
-  игра — qband (вопрос clamp(49, 58×fs, 110) + название 26×fs БЕЗ потолка
-    + подводка 20×fs БЕЗ потолка; название/подводка всегда мельче вопроса),
-    ниже строка: арт-панель 680px (гравюра contain, метаданные плашкой
-    clamp(15, 15×fs, 22) поверх) + колонка вариантов + bar. Кегли вариантов
-    clamp'ятся (n≤44, fx≤26); при fscale≤1.6 три варианта помещаются без
-    прокрутки, при 2.0–2.2 .opts прокручивается (каждый вариант целиком);
+  игра — qband (вопрос clamp(49, 58×fs, 110) + подводка 24×fs БЕЗ потолка;
+    название сцены — в служебной строке .qk clamp(13,13×fs,16), отдельной
+    строки .qscene нет; иерархия вопрос > подводка > название), ниже строка:
+    арт-панель 680px (гравюра contain, метаданные плашкой clamp(15,15×fs,22)
+    поверх) + колонка вариантов + bar. Кегли вариантов — от НЕЗАВИСИМОГО
+    второго ползунка --oscale «Ответы» (0.85..2.2, O/Щ): n clamp(20,24×os,52),
+    fx clamp(13,15×os,32), буква clamp(44,44×os,88); при fs≤1.6 и os≤1.0 три
+    варианта без прокрутки, иначе .opts прокручивается (каждый целиком);
   вступление — гравюра intro.webp на половину экрана слева, текст сбоку,
     тело прокручивается при большом fscale, кнопка «Продолжить» видна всегда;
   финал — гравюра END_ART на половину экрана слева, справа kick/заголовок/
@@ -87,30 +89,29 @@ NAMES = {'N': 'Народ', 'E': 'Знать', 'W': 'Войско', 'K': 'Каз
 for FS in (1.0, 1.6, 2.2):
     print(f'══ fscale={FS} ══')
     Q_SIZE = clamp(49, 58 * FS, 110)
-    SC_SIZE = 26 * FS                        # без потолка
-    LEAD_SIZE = 20 * FS                      # без потолка
-    QK_SIZE = clamp(13, 13 * FS, 16)
-    N_SIZE = clamp(20, 24 * FS, 44)
-    FX_SIZE = clamp(13, 15 * FS, 26)
-    if not (SC_SIZE < Q_SIZE and LEAD_SIZE < SC_SIZE):
-        errors.append(f'fs{FS}: иерархия вопрос>название>подводка нарушена')
+    LEAD_SIZE = 24 * FS                      # подводка увеличена 20→24, без потолка
+    QK_SIZE = clamp(13, 13 * FS, 16)         # .qk: название сцены + qAct
+    if not (Q_SIZE > LEAD_SIZE > QK_SIZE):
+        errors.append(f'fs{FS}: иерархия вопрос>подводка>название(.qk) нарушена')
     worst_q = max(STORY, key=lambda c: text_w(BOLD, Q_SIZE, c['q'], .015))
     q_lines = lines(BOLD, Q_SIZE, worst_q['q'], Q_W, .015)
-    # qband: padding 14+16, border 2, qk, h3 mt6 lh1.14, qscene mt8 lh1.2, qlead mt6 lh1.4
+    # qband: padding 14+16, border 2, qk, h3 mt6 lh1.14, qlead mt6 lh1.4 (без .qscene)
     q_h_worst = 0
     for c in STORY:
         ln = lines(BOLD, Q_SIZE, c['q'], Q_W, .015)
         if ln > 3:
             errors.append(f'fs{FS}: вопрос сцены {c["round"]} занимает {ln} строк (>3)')
-        if lines(BOLDS, SC_SIZE, c['scene'].upper(), Q_W, .1) > 1:
-            errors.append(f'fs{FS}: название сцены {c["round"]} переносится в qband')
+        qk_need = (text_w(SERIF, QK_SIZE, c['scene'].upper(), .3) + 20
+                   + text_w(SERIF, QK_SIZE, 'Акт II · Сцена 10/10', .3))
+        if qk_need > Q_W:
+            errors.append(f'fs{FS}: название «{c["scene"]}» + qAct не влезают в .qk')
         ll = lines(SERIF, LEAD_SIZE, c['lead'], Q_W)
         h_c = (14 + 16 + QK_SIZE * 1.2 + 6 + ln * Q_SIZE * 1.14
-               + 8 + SC_SIZE * 1.2 + 6 + ll * LEAD_SIZE * 1.4 + 2)
+               + 6 + ll * LEAD_SIZE * 1.4 + 2)
         q_h_worst = max(q_h_worst, h_c)
     q_h = q_h_worst
-    print(f'Вопрос: "{worst_q["q"]}" — {q_lines} строк(и) ({Q_SIZE:.0f}px), qband с названием '
-          f'{SC_SIZE:.1f}px и подводкой {LEAD_SIZE:.1f}px = {q_h:.0f}px (худшая сцена)')
+    print(f'Вопрос: "{worst_q["q"]}" — {q_lines} строк(и) ({Q_SIZE:.0f}px), qband с подводкой '
+          f'{LEAD_SIZE:.1f}px (название в .qk {QK_SIZE:.1f}px) = {q_h:.0f}px (худшая сцена)')
 
     ROW_H = 1080 - 172 - 32 - q_h - 18
     # арт-панель: padding 14×2, гравюра contain во всю внутреннюю область;
@@ -129,38 +130,49 @@ for FS in (1.0, 1.6, 2.2):
         errors.append(f'fs{FS}: гравюра {art_shown:.0f}px — панель фактически исчезла')
 
     # col: opts + bar; .opt flex:1 0 auto, min 104, без max-height;
+    # кегли вариантов — от независимого --oscale (второй ползунок «Ответы»);
     # при переполнении .opts прокручивается — каждый вариант целиком доступен
     OPTS_H = ROW_H - BAR_H
-    opt_h_avail = (OPTS_H - 2 * GAP) / 3
-    need_max = 0
-    opts_need_worst = 0
-    for c in STORY:
-        s = 0
-        for o in c['opts']:
-            n_lines = lines(SERIF, N_SIZE, o['n'], OPT_TEXT_W)
-            parts = [f'{NAMES[k]} {"+" if v>0 else "−"}{abs(v)}' for k, v in o['e'].items() if k != 'D']
-            if 'D' in o['e']:
-                parts.append('внешняя зависимость')
-            fx_lines = lines(SERIF, FX_SIZE, ', '.join(parts), OPT_TEXT_W)
-            need = 16 + n_lines * N_SIZE * 1.25 + 6 + fx_lines * FX_SIZE * 1.35 + 2
-            need_max = max(need_max, need)
-            s += max(OPT_MIN, need)
-            if FS <= 1.6 and need > opt_h_avail:
-                errors.append(f'fs{FS} {o["id"]}: нужно {need:.0f}px, доступно {opt_h_avail:.0f}px')
-        opts_need_worst = max(opts_need_worst, s + 2 * GAP)
-    scroll = opts_need_worst > OPTS_H
-    if FS <= 1.6 and scroll:
-        errors.append(f'fs{FS}: варианты требуют прокрутки на прежнем диапазоне')
-    if FS > 1.6:
+    for OS in (0.85, 1.0, 2.2):
+        N_SIZE = clamp(20, 24 * OS, 52)
+        FX_SIZE = clamp(13, 15 * OS, 32)
+        KW = clamp(44, 44 * OS, 88)
+        opt_text_w = COL_W - 32 - 12 - KW - 12 - 86 - 2
+        opt_h_avail = (OPTS_H - 2 * GAP) / 3
+        need_max = 0
+        opts_need_worst = 0
+        for c in STORY:
+            s = 0
+            for o in c['opts']:
+                n_lines = lines(SERIF, N_SIZE, o['n'], opt_text_w)
+                parts = [f'{NAMES[k]} {"+" if v>0 else "−"}{abs(v)}' for k, v in o['e'].items() if k != 'D']
+                if 'D' in o['e']:
+                    parts.append('внешняя зависимость')
+                fx_lines = lines(SERIF, FX_SIZE, ', '.join(parts), opt_text_w)
+                need = 16 + n_lines * N_SIZE * 1.25 + 6 + fx_lines * FX_SIZE * 1.35 + 2
+                need = max(need, KW + 16 + 2)
+                need_max = max(need_max, need)
+                s += max(OPT_MIN, need)
+                if FS <= 1.6 and OS <= 1.0 and need > opt_h_avail:
+                    errors.append(f'fs{FS} os{OS} {o["id"]}: нужно {need:.0f}px, доступно {opt_h_avail:.0f}px')
+            opts_need_worst = max(opts_need_worst, s + 2 * GAP)
+        scroll = opts_need_worst > OPTS_H
+        if FS <= 1.6 and OS <= 1.0 and scroll:
+            errors.append(f'fs{FS} os{OS}: варианты требуют прокрутки на прежнем диапазоне')
         if OPTS_H < OPT_MIN:
-            errors.append(f'fs{FS}: область вариантов {OPTS_H:.0f}px меньше карточки {OPT_MIN}')
-        if need_max < 120:
-            errors.append(f'fs{FS}: вариант {need_max:.0f}px — нечитаем')
-    print(f'Варианты: n {N_SIZE:.1f}px / fx {FX_SIZE:.1f}px, область {OPTS_H:.0f}px '
-          f'({opt_h_avail:.0f}px на вариант), максимум требуется {need_max:.0f}px, '
-          f'худшая сцена {opts_need_worst:.0f}px — '
-          f'{"прокрутка .opts, все варианты целиком доступны" if scroll else "без прокрутки"}; '
-          f'арт {ART_W} + gap {ROW_GAP} + col {COL_W} ≤ {GAME_W}')
+            errors.append(f'fs{FS} os{OS}: область вариантов {OPTS_H:.0f}px меньше карточки {OPT_MIN}')
+        if FS == 2.2 and OS == 2.2:
+            # двойной максимум: карточка может быть выше области — целиком
+            # доступна последовательной прокруткой (высота по содержимому)
+            if not scroll:
+                errors.append('fs2.2 os2.2: ожидалась прокрутка .opts')
+        elif need_max > OPTS_H:
+            errors.append(f'fs{FS} os{OS}: карточка {need_max:.0f}px выше области {OPTS_H:.0f}px вне двойного максимума')
+        print(f'Варианты os={OS}: n {N_SIZE:.1f}px / fx {FX_SIZE:.1f}px / буква {KW:.0f}px, '
+              f'область {OPTS_H:.0f}px, максимум карточке {need_max:.0f}px, '
+              f'худшая сцена {opts_need_worst:.0f}px — '
+              f'{"прокрутка .opts, все варианты целиком доступны" if scroll else "без прокрутки"}; '
+              f'арт {ART_W} + gap {ROW_GAP} + col {COL_W} ≤ {GAME_W}')
 
 # ── вступление: две колонки, арт-бокс 900px слева, текст справа ──
 # padding 166/40, gap 52; тело .introbody прокручивается, кнопка снаружи (61px + mt26)
@@ -271,8 +283,9 @@ if errors:
         print(' -', e)
     sys.exit(1)
 print('ИТОГ: при 1280×720 и fscale=1.0/1.6/2.2 все блоки помещаются без обрезания: '
-      'qband (вопрос ≤3 строк при 2.2, название/подводка без потолка и мельче вопроса), '
-      'арт на всю строку, варианты+bar (при 2.2 — прокрутка .opts, текст читаем); '
+      'qband (вопрос ≤3 строк при 2.2, название в .qk без дубля, подводка 24×fs '
+      'мельче вопроса и крупнее названия), арт на всю строку, варианты+bar '
+      '(кегли от независимого oscale; при больших fs/os — прокрутка .opts, текст читаем); '
       'вступление — картинка на половину экрана, кнопка видна всегда; '
       'финалы БЕЗ хроники и БЕЗ прокрутки — текст концовки целиком при всех fscale, '
       'кнопка «Сыграть снова» видна всегда (расчёт по реальным метрикам шрифта, консервативно).')
