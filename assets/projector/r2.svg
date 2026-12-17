@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- дорога -->
+  <path d="M14 164 H186" stroke-dasharray="8 9"/>
+  <!-- заставa пошлин -->
+  <path d="M150 156 V56"/>
+  <path d="M150 60 H186 V84 H150"/>
+  <path d="M158 72 H178"/>
+  <path d="M144 156 H158"/>
+  <!-- обоз: первый воз -->
+  <path d="M28 128 H96 L88 108 H36 Z"/>
+  <path d="M40 108 Q46 88 62 88 Q78 88 84 108"/>
+  <path d="M52 92 Q62 84 72 92"/>
+  <circle cx="44" cy="140" r="12"/>
+  <circle cx="80" cy="140" r="12"/>
+  <path d="M44 128 V152 M32 140 H56"/>
+  <path d="M80 128 V152 M68 140 H92"/>
+  <!-- второй воз вдалеке -->
+  <path d="M104 122 H136 L131 108 H109 Z"/>
+  <path d="M111 108 Q120 96 129 108"/>
+  <circle cx="112" cy="130" r="7"/>
+  <circle cx="129" cy="130" r="7"/>
+  <!-- мешки на первом возу -->
+  <path d="M46 106 Q46 96 54 96 Q62 96 62 106"/>
+  <path d="M64 106 Q64 97 71 97 Q78 97 78 106"/>
+  <!-- монета пошлины -->
+  <circle cx="168" cy="112" r="12"/>
+  <path d="M163 112 H173 M168 107 V117"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- разгромленная хлебная лавка -->
+  <path d="M120 84 H184"/>
+  <path d="M126 84 V128 M178 84 V128"/>
+  <path d="M116 84 L130 64 H176 L188 84"/>
+  <!-- прилавок опрокинут -->
+  <path d="M124 128 L168 140"/>
+  <path d="M132 118 L128 132 M160 124 L164 138"/>
+  <!-- рассыпанное зерно -->
+  <circle cx="140" cy="150" r="2"/>
+  <circle cx="152" cy="156" r="2"/>
+  <circle cx="166" cy="150" r="2"/>
+  <circle cx="176" cy="160" r="2"/>
+  <!-- толпа: три фигуры с вскинутыми руками -->
+  <circle cx="38" cy="96" r="10"/>
+  <path d="M28 106 L38 100 L48 106 L52 148 H24 Z"/>
+  <path d="M30 106 L18 82 M46 106 L56 84"/>
+  <circle cx="72" cy="88" r="10"/>
+  <path d="M62 98 L72 92 L82 98 L86 144 H58 Z"/>
+  <path d="M64 98 L54 72 M80 98 L92 74"/>
+  <circle cx="102" cy="102" r="9"/>
+  <path d="M94 110 L102 106 L110 110 L113 148 H91 Z"/>
+  <path d="M96 110 L88 90 M108 110 L118 92"/>
+  <!-- ноги толпы -->
+  <path d="M30 148 L28 168 M46 148 L48 168 M66 144 L64 168 M78 144 L80 168 M96 148 L94 168 M108 148 L110 168"/>
+  <!-- земля -->
+  <path d="M12 178 H188" stroke-dasharray="7 9"/>
+</svg>

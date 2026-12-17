@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0907">
-<title>СМУТА · голосование</title>
+<title>Смута. Хлеб и меч · голосование</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;background:#0b0907;color:#e9dcc0;
@@ -96,6 +96,7 @@
 
 <!-- ВХОД -->
 <div id="v-join" class="center">
+  <div class="who" style="letter-spacing:.18em;text-transform:uppercase;color:#c89b4a">Смута · Хлеб и меч</div>
   <h1>Как тебя звать?</h1>
   <div class="who">Имя увидит весь зал на проекторе</div>
   <input id="name" maxlength="18" placeholder="Иван" autocomplete="off">
@@ -115,14 +116,14 @@
 
 <!-- ВСТУПЛЕНИЕ -->
 <div id="v-intro" class="center scroll" style="display:none">
-  <h1>Смута</h1>
+  <h1>Смута. Хлеб и меч</h1>
   <div class="quote" id="introText" style="text-align:center"></div>
   <div class="who">Смотри на проектор — ведущий начнёт.</div>
 </div>
 
 <!-- ГОЛОСОВАНИЕ -->
 <div id="v-vote" style="display:none;flex:1;flex-direction:column;gap:10px;min-height:0">
-  <div class="roundline"><span id="vRound">Раунд 1 / 15</span><span class="rdots" id="vDots"></span></div>
+  <div class="roundline"><span id="vRound">Раунд 1 / 10</span><span class="rdots" id="vDots"></span></div>
   <div class="who" id="vWho"></div>
   <div class="qtext" id="vQ"></div>
   <div class="quote" id="vText"></div>
@@ -171,14 +172,14 @@ let myVote = null;          // зеркало st.my_vote — источник и
 let voteKey = '';           // ключ отрисованных вариантов (раунд + состав)
 let joining = false;
 
-// Сценарий «15 решений»: 4 ключевых параметра N,E,W,K + скрытые L (Лжедмитрий) и D (флаг).
+// Сценарий «10 решений»: 4 ключевых параметра N,E,W,K + скрытые L (Лжедмитрий) и D (флаг).
 const STAT_NAMES = {N:'Народ', E:'Знать', W:'Войско', K:'Казна', L:'Лжедмитрий', D:'Внешняя зависимость'};
 // legacy: ключи старого 5-раундового сценария (B,C,F) — только для обратной совместимости
 const LEGACY_STAT_NAMES = {B:'Бояре', C:'Церковь', F:'Хлеб'};
 const STAT_ORDER = ['N','E','W','K','L','D','F','B','C']; // новые ключи первыми, legacy в хвосте
-const TOTAL_ROUNDS = 15;    // сценарий «Смута: пятнадцать решений» (story-decisions-15.md)
-// Вступление дословно из artifacts/story-decisions-15.md ## Вступление; story.intro с сервера приоритетнее
-const INTRO_FALLBACK = 'На торгу хлеба нет, казна считает последние рубли, а по дорогам идут слухи о «добром царе» — самозванце. Вы — совет при престоле: пятнадцать решений отделяют страну от выхода из Смуты или от новой беды. Помните: пустая казна не платит войску, голодный город слушает агитаторов, а проданные пошлины возвращаются чужими печатями. Экономика и власть здесь — одна цепь, и каждое ваше «да» звенит по всей ней.';
+const TOTAL_ROUNDS = 10;    // сценарий «Смута. Хлеб и меч» (story-decisions-10.md)
+// Вступление дословно из artifacts/story-decisions-10.md ## Вступление; story.intro с сервера приоритетнее
+const INTRO_FALLBACK = 'На торгу хлеба нет, казна считает последние рубли, а по дорогам идут слухи о «добром царе» — самозванце. Вы — совет при престоле: десять решений отделяют страну от выхода из Смуты или от новой беды. Помните: пустая казна не платит войску, голодный город слушает агитаторов, а проданные пошлины возвращаются чужими печатями. Экономика здесь определяет и внутреннюю устойчивость, и цену внешней помощи: чем пусты житницы, тем ближе бунт — и тем дороже чужой хлеб. Каждое ваше «да» звенит по всей цепи.';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g,

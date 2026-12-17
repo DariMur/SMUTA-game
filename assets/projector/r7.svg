@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- свиток грамоты -->
+  <path d="M58 44 H132 Q142 44 142 56 V132 Q142 144 132 144 H58 Q48 144 48 132 V56 Q48 44 58 44 Z"/>
+  <path d="M48 56 Q38 56 38 46 Q38 38 48 38 H132 Q142 38 142 44"/>
+  <!-- строки тайного текста -->
+  <path d="M64 66 H126"/>
+  <path d="M64 82 H126"/>
+  <path d="M64 98 H110"/>
+  <path d="M64 114 H120"/>
+  <!-- тайная приписка курсивом-завитушкой -->
+  <path d="M64 128 Q76 120 88 128 Q100 136 112 128"/>
+  <!-- печать на ленте -->
+  <path d="M118 144 L124 160"/>
+  <circle cx="128" cy="168" r="12"/>
+  <circle cx="128" cy="168" r="5"/>
+  <!-- свеча рядом -->
+  <path d="M164 108 V144"/>
+  <path d="M158 144 H170"/>
+  <path d="M164 100 Q158 92 164 84 Q170 92 164 100 Z"/>
+  <path d="M156 152 H172" stroke-dasharray="4 5"/>
+</svg>

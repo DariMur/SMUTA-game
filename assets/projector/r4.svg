@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- стрелец -->
+  <circle cx="66" cy="58" r="12"/>
+  <!-- шапка-колпак -->
+  <path d="M54 50 Q66 34 78 50"/>
+  <path d="M66 38 V30"/>
+  <!-- кафтан -->
+  <path d="M66 70 V118"/>
+  <path d="M50 82 L66 72 L82 82 L88 132 H44 Z"/>
+  <path d="M56 132 L52 168 M76 132 L80 168"/>
+  <path d="M60 96 H72 M60 108 H72"/>
+  <!-- пищаль за плечом -->
+  <path d="M94 36 L86 130"/>
+  <path d="M90 44 L100 40"/>
+  <!-- протянутая рука -->
+  <path d="M82 86 Q104 92 118 96"/>
+  <!-- монеты: жалованье -->
+  <circle cx="136" cy="98" r="12"/>
+  <path d="M132 94 H140 M136 90 V106"/>
+  <circle cx="160" cy="112" r="12"/>
+  <path d="M156 108 H164 M160 104 V120"/>
+  <circle cx="146" cy="132" r="12"/>
+  <!-- последняя монета пунктиром: казна на исходе -->
+  <circle cx="168" cy="146" r="10" stroke-dasharray="4 5"/>
+  <!-- земля -->
+  <path d="M20 178 H180" stroke-dasharray="7 9"/>
+</svg>

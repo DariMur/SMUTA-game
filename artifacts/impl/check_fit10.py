@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Расчётная проверка: при 1280×720 и максимальном ползунке (--fscale=1.6)
+текст самой длинной сцены не обрезается (сценарий на 10 раундов). Stage всегда 1920×1080 (scale≈0.667),
+поэтому считаем в координатах stage. Метрика текста — реальный шрифт с засечками
+(DejaVu Serif Bold для вопроса, Liberation Serif для текстов — консервативная
+замена Palatino/Georgia: DejaVu шире). Перенос по словам, как в браузере.
+Запуск: python3 -B artifacts/impl/check_fit10.py
+"""
+import re
+import sys
+from pathlib import Path
+from PIL import ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+HTML = (ROOT / 'smuta.html').read_text(encoding='utf-8')
+import json
+STORY = json.loads(re.search(r'const STORY = (\[.*?\n\]);', HTML, re.S).group(1))
+
+BOLD = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 1000)
+SERIF = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', 1000)
+BOLDS = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf', 1000)
+
+
+def text_w(font, size, s):
+    return font.getlength(s) / 1000 * size
+
+
+def lines(font, size, s, width):
+    n, cur = 1, ''
+    for word in s.split():
+        trial = (cur + ' ' + word).strip()
+        if text_w(font, size, trial) <= width:
+            cur = trial
+        else:
+            if cur:
+                n += 1
+            cur = word
+            assert text_w(font, size, word) <= width, f'слово шире блока: {word}'
+    return n
+
+
+FS = 1.6
+errors = []
+
+# ── геометрия stage 1920×1080 ──
+# s-game: padding 156 сверху / 32 снизу / 54 по бокам, gap 18
+GAME_W = 1920 - 108
+GAME_H = 1080 - 156 - 32
+# qband: padding 16+20, qk 13px*1.2≈16, h3 margin-top 6
+Q_W = GAME_W - 88 - 2 - 6          # паддинги 44×2, бордер, акцентная полоса
+Q_SIZE = 58 * FS
+Q_LH = 1.14
+# самая длинная строка вопроса
+worst_q = max(STORY, key=lambda c: text_w(BOLD, Q_SIZE, c['q']))
+q_lines = lines(BOLD, Q_SIZE, worst_q['q'], Q_W)
+q_h = 16 + 16 + 6 + q_lines * Q_SIZE * Q_LH + 20 + 2
+print(f'Вопрос (fscale=1.6): "{worst_q["q"]}" — {q_lines} строк(и), '
+      f'ширина текста {text_w(BOLD, Q_SIZE, worst_q["q"]):.0f}px из {Q_W}px, блок {q_h:.0f}px')
+for c in STORY:
+    ln = lines(BOLD, Q_SIZE, c['q'], Q_W)
+    if ln > 2:
+        errors.append(f'вопрос сцены {c["round"]} занимает {ln} строк при 1.6')
+
+ROW_H = GAME_H - q_h - 18
+# chp: padding 26+32, top ~18+8, who b 23*1.6, quote 19*1.6 lh1.42, отступы
+CHP_W = 620 - 76 - 2
+worst_lead = max(STORY, key=lambda c: len(c['lead']))
+lead_lines = lines(SERIF, 19 * FS, worst_lead['lead'], CHP_W)
+worst_scene = max(STORY, key=lambda c: text_w(BOLDS, 23 * FS, c['scene'].upper()))
+scene_lines = lines(BOLDS, 23 * FS, worst_scene['scene'].upper(), CHP_W)
+who_h = 14 + scene_lines * 23 * FS * 1.2
+quote_h = 12 + lead_lines * 19 * FS * 1.42
+art_avail = ROW_H - 26 - 32 - 26 - who_h - quote_h
+print(f'Карточка: подводка сцены {worst_lead["round"]} — {lead_lines} строк ({quote_h:.0f}px), '
+      f'название {scene_lines} строк; под иллюстрацию остаётся {art_avail:.0f}px (img 250px)')
+if art_avail < 120:
+    errors.append(f'иллюстрация сжата до {art_avail:.0f}px — карточка переполнена')
+if lead_lines * 19 * FS * 1.42 > ROW_H * 0.45:
+    errors.append('подводка занимает слишком много карточки')
+
+# col: opts + bar(52+12+12) ; opt padding 10×2, n 24*1.6 lh1.25, fx 15*1.6 lh1.35 +6
+COL_W = GAME_W - 620 - 40
+OPT_TEXT_W = COL_W - 52 - 20 - 54 - 20 - 86 - 2
+BAR_H = 52 + 12 + 12
+OPTS_H = ROW_H - BAR_H
+GAP = 14
+opt_h_avail = (OPTS_H - 2 * GAP) / 3
+need_max = 0
+for c in STORY:
+    for o in c['opts']:
+        n_lines = lines(SERIF, 24 * FS, o['n'], OPT_TEXT_W)
+        # эффекты: считаем строку «Народ +10, Знать +8, Казна −12, ...»保守 как текст
+        NAMES = {'N': 'Народ', 'E': 'Знать', 'W': 'Войско', 'K': 'Казна', 'L': 'Лжедмитрий'}
+        parts = [f'{NAMES[k]} {"+" if v>0 else "−"}{abs(v)}' for k, v in o['e'].items() if k != 'D']
+        if 'D' in o['e']:
+            parts.append('внешняя зависимость')
+        fx_lines = lines(SERIF, 15 * FS, ', '.join(parts), OPT_TEXT_W)
+        need = 20 + n_lines * 24 * FS * 1.25 + 6 + fx_lines * 15 * FS * 1.35 + 2
+        need_max = max(need_max, need)
+        if need > opt_h_avail:
+            errors.append(f'{o["id"]}: нужно {need:.0f}px, доступно {opt_h_avail:.0f}px')
+print(f'Варианты: доступно {opt_h_avail:.0f}px на вариант, максимум требуется {need_max:.0f}px '
+      f'(ширина текста {OPT_TEXT_W:.0f}px)')
+
+# ── вступление при 1.6: p clamp(26, 30*1.6=48, 38)=38, max-width 1400, padding 150/50 ──
+INTRO = json.loads(re.search(r'const INTRO_TEXT = (".*?");\n', HTML, re.S).group(1))
+intro_size = min(38, 30 * FS)
+intro_lines = lines(SERIF, intro_size, INTRO, 1400)
+intro_h = 150 + 50 + 15 * 1.2 + 26 + 64 * 1.2 + 36 + 1 + 36 + intro_lines * intro_size * 1.55 + 34 + 14 * 1.2 + 40 + 61
+print(f'Вступление при 1.6: {intro_lines} строк × {intro_size}px, всего ≈{intro_h:.0f}px из 1080')
+if intro_h > 1080:
+    errors.append(f'вступление не помещается: {intro_h:.0f}px')
+
+# ── карточка последствий при 1.6 (clamp): h3≤44, ctext≤30, chip≤26; concard max 940 ──
+worst_c = max((o for c in STORY for o in c['opts']), key=lambda o: len(o['c']))
+ct_size = min(30, 25 * FS)
+ct_lines = lines(SERIF, ct_size, worst_c['c'], 1180 - 128)
+h3_size = min(44, 36 * FS)
+worst_n = max((o for c in STORY for o in c['opts']), key=lambda o: len(o['n']))
+h3_lines = lines(BOLDS, h3_size, 'А ' + worst_n['n'], 1180 - 128)
+cons_h = 44 + 38 + 16 + 26 + 18 + h3_lines * h3_size * 1.25 + 18 + ct_lines * ct_size * 1.5 + 26 + 16 + 12 + 40 + 30 + 48
+print(f'Последствия при 1.6: реплика {ct_lines} строк, заголовок {h3_lines} строк, '
+      f'карточка ≈{cons_h:.0f}px из max 940')
+if cons_h > 940:
+    errors.append(f'карточка последствий переполнена: {cons_h:.0f}px')
+
+print()
+if errors:
+    print('ПРОБЛЕМЫ:')
+    for e in errors:
+        print(' -', e)
+    sys.exit(1)
+print('ИТОГ: при 1280×720 и fscale=1.6 все блоки помещаются без обрезания '
+      '(расчёт по реальным метрикам шрифта, консервативно).')

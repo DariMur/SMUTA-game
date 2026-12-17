@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- житница на заднем плане -->
+  <path d="M118 96 V58 L146 40 L174 58 V96"/>
+  <path d="M112 60 L146 38 L180 60"/>
+  <path d="M138 96 V72 H154 V96"/>
+  <path d="M146 40 V28"/>
+  <path d="M140 32 H152"/>
+  <!-- прилавок торга -->
+  <path d="M24 100 H110"/>
+  <path d="M30 100 V150 M104 100 V150"/>
+  <path d="M24 150 H110"/>
+  <path d="M20 100 L34 78 H100 L114 100"/>
+  <!-- пустые мешки, поникшие -->
+  <path d="M42 98 Q40 84 50 80 Q46 74 52 70 Q60 66 64 74 Q70 78 66 86 Q72 92 68 98"/>
+  <path d="M52 70 Q58 76 56 82"/>
+  <path d="M78 98 Q76 88 84 84 Q82 76 90 74 Q96 74 96 82 Q102 88 98 98"/>
+  <!-- пустая корзина -->
+  <path d="M56 128 H92 L86 146 H62 Z"/>
+  <path d="M62 128 L66 146 M74 128 V146 M86 128 L82 146"/>
+  <!-- земля, крошки -->
+  <path d="M18 162 H182" stroke-dasharray="7 9"/>
+  <circle cx="124" cy="120" r="2"/>
+  <circle cx="136" cy="132" r="2"/>
+  <circle cx="120" cy="140" r="2"/>
+</svg>
