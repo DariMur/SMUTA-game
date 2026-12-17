@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070605">
+<title>Все концовки · Смута. Хлеб и меч</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#070605}
+  body{min-height:100%;color:#e9dcc0;
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    background:radial-gradient(120% 90% at 50% 0%,#241a14 0%,#120d0a 52%,#080605 100%);
+    background-attachment:fixed;line-height:1.5}
+  .page{max-width:1240px;margin:0 auto;padding:44px 28px 60px}
+  .kick{font-size:13px;letter-spacing:.42em;text-transform:uppercase;color:#8a7a60;margin-bottom:14px}
+  h1{font-size:clamp(30px,5vw,52px);font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+     line-height:1.15;color:#e9dcc0;text-shadow:0 0 60px rgba(179,58,43,.25)}
+  .rule{width:280px;max-width:70%;height:1px;margin:22px 0 20px;
+    background:linear-gradient(90deg,rgba(179,58,43,.75),transparent)}
+  .lead{font-size:17px;color:#c9b99b;max-width:860px}
+  .back{display:inline-block;margin-top:18px;padding:12px 26px;border:1px solid rgba(233,220,192,.22);
+    color:#a8946f;font-size:12px;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;
+    border-radius:1px;transition:all .18s}
+  .back:hover{background:rgba(233,220,192,.09);border-color:#e9dcc0;color:#e9dcc0}
+
+  .rules{margin-top:38px;border:1px solid rgba(200,155,74,.22);background:rgba(233,220,192,.03);
+    padding:26px 26px 22px;border-radius:2px}
+  .rules h2,.card h2{font-weight:500}
+  .rules h2{font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:#c89b4a;margin-bottom:14px}
+  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 22px;margin-bottom:20px}
+  .param{font-size:14.5px;color:#c9b99b}
+  .param b{color:#e9dcc0;font-weight:600}
+  .param .code{color:#c89b4a;font-weight:600}
+  .param.hidden .code{color:#e0796a}
+  .prio{list-style:none;counter-reset:p;margin:0 0 14px}
+  .prio li{counter-increment:p;position:relative;padding:6px 0 6px 40px;font-size:15px;color:#c9b99b;
+    border-bottom:1px solid rgba(233,220,192,.08)}
+  .prio li:last-child{border-bottom:none}
+  .prio li::before{content:counter(p);position:absolute;left:0;top:7px;width:26px;height:26px;
+    border:1px solid rgba(200,155,74,.55);color:#c89b4a;display:flex;align-items:center;
+    justify-content:center;font-size:13px;border-radius:2px}
+  .prio b{color:#e9dcc0}
+  .note{font-size:13px;color:#8a7a60}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+  .card{display:flex;gap:22px;border:1px solid rgba(200,155,74,.25);background:rgba(18,13,10,.72);
+    padding:22px;border-radius:2px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .artbox{flex:0 0 216px;align-self:flex-start;position:relative;overflow:hidden;isolation:isolate;
+    padding:10px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
+    box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.4)}
+  .artbox img{display:block;width:100%;height:auto;mix-blend-mode:multiply;opacity:.97}
+  .cbody{flex:1;min-width:0}
+  .chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:10px}
+  .card h2{font-size:23px;letter-spacing:.08em;text-transform:uppercase;line-height:1.2;color:#e9dcc0}
+  .freq{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#c89b4a;
+    border:1px solid rgba(200,155,74,.4);padding:4px 9px;border-radius:2px;white-space:nowrap}
+  #bells .freq{color:#e0796a;border-color:rgba(179,58,43,.55)}
+  .cond{font-size:14.5px;color:#c9b99b;margin-bottom:14px}
+  .witness h3{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#8a7a60;
+    font-weight:400;margin-bottom:8px}
+  .witness ol{list-style:none;margin-bottom:10px}
+  .witness li{font-size:13px;color:#d8c9a8;padding:3px 0;border-bottom:1px solid rgba(233,220,192,.07)}
+  .witness li:last-child{border-bottom:none}
+  .witness li b{color:#c89b4a;font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+  .fstate{font-size:12.5px;color:#a8946f;margin-bottom:6px}
+  .wnote{font-size:12.5px;color:#8a7a60;font-style:italic}
+
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid rgba(200,155,74,.16);
+    font-size:12.5px;color:#6d6047;letter-spacing:.06em}
+
+  @media (max-width:1080px){
+    .cards{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .page{padding:28px 14px 44px}
+    .card{flex-direction:column;padding:16px}
+    .artbox{flex:none;width:100%;max-width:320px;margin:0 auto}
+    .rules{padding:18px 14px 14px}
+    .card h2{font-size:20px}
+    .freq{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="kick">Смута · Хлеб и меч</div>
+    <h1>Все концовки</h1>
+    <div class="rule"></div>
+    <p class="lead">Десять решений совета — четыре исхода. Ниже: что нужно было сделать,
+      чтобы получить каждый финал, пример пути из десяти выборов и то, как часто он встречается.
+      Проценты — точный полный перебор всех 59&nbsp;049 путей (3<sup>10</sup>),
+      а не оценка: каждый пример пути проверен моделью сценария.</p>
+    <a class="back" href="/">← Вернуться к игре</a>
+  </header>
+
+  <section class="rules">
+    <h2>От чего зависит финал</h2>
+    <div class="params">
+      <div class="param"><span class="code">N</span> — <b>Народ</b>: довольство городов и посадов. Видимый, 0–100, старт 50.</div>
+      <div class="param"><span class="code">E</span> — <b>Знать</b>: доверие бояр и духовенства. Видимый, 0–100, старт 50.</div>
+      <div class="param"><span class="code">W</span> — <b>Войско</b>: верность и боеспособность полков. Видимый, 0–100, старт 50.</div>
+      <div class="param"><span class="code">K</span> — <b>Казна</b>: деньги и хлебные запасы. Видимый, 0–100, старт 45.</div>
+      <div class="param hidden"><span class="code">L</span> — <b>Влияние Лжедмитрия</b>: скрытый счётчик, 0–100, старт 20. Растёт от уступок самозванцу.</div>
+      <div class="param hidden"><span class="code">D</span> — <b>Внешняя зависимость</b>: скрытый флаг 0/1, необратим. Ставится вариантами 2C, 9A, 10B.</div>
+    </div>
+    <h2>Приоритет финалов</h2>
+    <ol class="prio">
+      <li><b>Дворцовый переворот</b> — влияние самозванца ≥ 45, а знать или войско &lt; 45. Проверяется первым и перекрывает всё остальное.</li>
+      <li><b>Хлеб в долг</b> — заключена внешняя зависимость (флаг необратим).</li>
+      <li><b>Колокола молчат</b> — знать &lt; 45, но без переворота и зависимости.</li>
+      <li><b>Выход из Смуты</b> — все остальные случаи. При народе или казне &lt; 45 — трудное восстановление.</li>
+    </ol>
+    <p class="note">Партия всегда доходит до десятого раунда: нулевые показатели не прерывают игру,
+      а меняют финал. Скрытые параметры не показываются в HUD — о них говорят подводки и последствия.</p>
+  </section>
+
+  <main class="cards">
+    <article class="card" id="coup">
+      <div class="artbox"><img src="assets/projector/art/end_coup.webp"
+        alt="Гравюра: Дворцовый переворот" width="1024" height="1024" loading="lazy"></div>
+      <div class="cbody">
+        <div class="chead">
+          <h2>Дворцовый переворот</h2>
+          <span class="freq">17.40% путей</span>
+        </div>
+        <p class="cond">Влияние Лжедмитрия доросло до 45 и выше, а знать или войско упали ниже 45. Уступки самозванцу — затянутые переговоры, скрытая грамота, прощённая измена — взрастили его влияние, а раскол элиты или надлом войска открыли ему двери. Переворот имеет приоритет над всеми остальными финалами: даже уже заключённая внешняя зависимость его не отменяет — она лишь упоминается в эпилоге.</p>
+        <div class="witness">
+          <h3>Пример пути: десять решений</h3>
+          <ol data-ending="coup" data-path="1A 2C 3C 4A 5A 6B 7C 8C 9B 10C">
+          <li><b>1A</b> Раздать хлеб из монастырских житниц</li>
+          <li><b>2C</b> Отдать сбор пошлин на откуп иноземным купцам</li>
+          <li><b>3C</b> Оставить цену на волю торга</li>
+          <li><b>4A</b> Выплатить войску жалованье сполна</li>
+          <li><b>5A</b> Открыть резерв и раздать хлеб бунтующим</li>
+          <li><b>6B</b> Начать переговоры, выиграть время</li>
+          <li><b>7C</b> Скрыть грамоту ради хлебных поставок</li>
+          <li><b>8C</b> Казнить показательно перед полками</li>
+          <li><b>9B</b> Купить малую партию без уступок</li>
+          <li><b>10C</b> Править указами, без совета</li>
+          </ol>
+          <p class="fstate">Итог: Народ 53 · Знать 32 · Войско 75 · Казна 27 · влияние самозванца 55 · зависимость да</p>
+          <p class="wnote">Обратите внимание: зависимость здесь уже заключена (2C), но переворот приоритетнее.</p>
+        </div>
+      </div>
+    </article>
+    <article class="card" id="debt">
+      <div class="artbox"><img src="assets/projector/art/end_debt.webp"
+        alt="Гравюра: Хлеб в долг" width="1024" height="1024" loading="lazy"></div>
+      <div class="cbody">
+        <div class="chead">
+          <h2>Хлеб в долг</h2>
+          <span class="freq">57.45% путей · самый частый финал</span>
+        </div>
+        <p class="cond">Принят хотя бы один из трёх вариантов с чужими печатями: 2C — отдать сбор пошлин на откуп иноземным купцам, 9A — принять обозы покровителя, 10B — внешнее поручительство престола. Флаг «внешняя зависимость» необратим: ни одно позднее решение его не снимает. Если переворота не случилось, этот финал гарантирован.</p>
+        <div class="witness">
+          <h3>Пример пути: десять решений</h3>
+          <ol data-ending="debt" data-path="1B 2A 3C 4B 5B 6A 7B 8B 9C 10B">
+          <li><b>1B</b> Выкупить зерно у бояр по высокой цене</li>
+          <li><b>2A</b> Собрать подати с посадов вдвойне</li>
+          <li><b>3C</b> Оставить цену на волю торга</li>
+          <li><b>4B</b> Половину войску, половину на хлеб</li>
+          <li><b>5B</b> Подавить бунт стрельцами</li>
+          <li><b>6A</b> Созвать открытый совет и ответить за решения</li>
+          <li><b>7B</b> Позвать духовенство посредником</li>
+          <li><b>8B</b> Сместить и назначить своего человека из совета</li>
+          <li><b>9C</b> Отказать и опереться на свои запасы</li>
+          <li><b>10B</b> Принять внешнее поручительство престола</li>
+          </ol>
+          <p class="fstate">Итог: Народ 18 · Знать 88 · Войско 52 · Казна 50 · влияние самозванца 13 · зависимость да</p>
+          <p class="wnote">Флаг зависимости в этом пути ставит вариант 10B — достаточно было любого одного из 2C / 9A / 10B.</p>
+        </div>
+      </div>
+    </article>
+    <article class="card" id="bells">
+      <div class="artbox"><img src="assets/projector/art/end_bells.webp"
+        alt="Гравюра: Колокола молчат" width="1024" height="1024" loading="lazy"></div>
+      <div class="cbody">
+        <div class="chead">
+          <h2>Колокола молчат</h2>
+          <span class="freq">6.50% путей · самый редкий финал</span>
+        </div>
+        <p class="cond">Доверие знати упало ниже 45 к финалу, но самозванец не дорос до переворота и страна не попала во внешнюю зависимость. Указная цена на хлеб, казни купцов, скрытая грамота, показательная казнь воеводы и правление указами без совета разрушают поддержку бояр и духовенства. Государь остаётся на престоле, но указы пишутся, а исполнять их некому.</p>
+        <div class="witness">
+          <h3>Пример пути: десять решений</h3>
+          <ol data-ending="bells" data-path="1C 2A 3C 4A 5C 6A 7B 8C 9C 10C">
+          <li><b>1C</b> Сберечь посевное зерно, житниц не открывать</li>
+          <li><b>2A</b> Собрать подати с посадов вдвойне</li>
+          <li><b>3C</b> Оставить цену на волю торга</li>
+          <li><b>4A</b> Выплатить войску жалованье сполна</li>
+          <li><b>5C</b> Обвинить спекулянтов и казнить пару купцов</li>
+          <li><b>6A</b> Созвать открытый совет и ответить за решения</li>
+          <li><b>7B</b> Позвать духовенство посредником</li>
+          <li><b>8C</b> Казнить показательно перед полками</li>
+          <li><b>9C</b> Отказать и опереться на свои запасы</li>
+          <li><b>10C</b> Править указами, без совета</li>
+          </ol>
+          <p class="fstate">Итог: Народ 0 · Знать 42 · Войско 81 · Казна 74 · влияние самозванца 31 · зависимость нет</p>
+          <p class="wnote">Народ упал до нуля, но игра не прервалась: ноль не останавливает партию, а лишь меняет финал.</p>
+        </div>
+      </div>
+    </article>
+    <article class="card" id="freedom">
+      <div class="artbox"><img src="assets/projector/art/end_freedom.webp"
+        alt="Гравюра: Выход из Смуты" width="1024" height="1024" loading="lazy"></div>
+      <div class="cbody">
+        <div class="chead">
+          <h2>Выход из Смуты</h2>
+          <span class="freq">18.65% путей</span>
+        </div>
+        <p class="cond">Знать удержана на 45 и выше, переворот не допущен (влияние самозванца ниже 45 или элита и войско крепки), чужие печати не приняты. Помогают открытый совет (6A), огласка тайной грамоты (7A) и соборное соглашение всех сословий (10A). Если народ или казна ниже 45 — эпилог о трудном восстановлении: пустые житницы и озлобленный город не лечатся одним соборным словом.</p>
+        <div class="witness">
+          <h3>Пример пути: десять решений</h3>
+          <ol data-ending="freedom" data-path="1B 2B 3A 4B 5B 6B 7B 8C 9B 10A">
+          <li><b>1B</b> Выкупить зерно у бояр по высокой цене</li>
+          <li><b>2B</b> Дать посадам отсрочку и занять у купцов</li>
+          <li><b>3A</b> Назначить цену указом, карать укрывателей</li>
+          <li><b>4B</b> Половину войску, половину на хлеб</li>
+          <li><b>5B</b> Подавить бунт стрельцами</li>
+          <li><b>6B</b> Начать переговоры, выиграть время</li>
+          <li><b>7B</b> Позвать духовенство посредником</li>
+          <li><b>8C</b> Казнить показательно перед полками</li>
+          <li><b>9B</b> Купить малую партию без уступок</li>
+          <li><b>10A</b> Соборное соглашение всех сословий, совет выборных</li>
+          </ol>
+          <p class="fstate">Итог: Народ 78 · Знать 76 · Войско 51 · Казна 0 · влияние самозванца 25 · зависимость нет</p>
+          <p class="wnote">Казна на нуле — финал всё равно «Выход из Смуты», но с эпилогом о трудном восстановлении.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>Смута. Хлеб и меч · альтернативная история, не пересказ реальных событий.
+    Сценарий: story-decisions-10.md · проверка путей: verify_story_10.py (полный перебор 3¹⁰).</footer>
+</div>
+</body>
+</html>
