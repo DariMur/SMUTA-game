@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- государево знамя слева -->
+  <path d="M40 168 V40"/>
+  <path d="M40 46 H88 L78 62 L88 78 H40"/>
+  <path d="M40 40 L34 30 L40 34 L46 30 Z"/>
+  <path d="M32 168 H48"/>
+  <!-- чужое знамя справа (самозванца), пунктирное полотно -->
+  <path d="M160 168 V40"/>
+  <path d="M160 46 H112 L122 62 L112 78 H160" stroke-dasharray="6 5"/>
+  <path d="M160 40 L154 30 L160 34 L166 30 Z"/>
+  <path d="M152 168 H168"/>
+  <!-- воевода между знамёнами, шаг вправо -->
+  <circle cx="100" cy="98" r="10"/>
+  <path d="M90 90 L100 78 L110 90"/>
+  <path d="M100 108 V138"/>
+  <path d="M88 116 L100 108 L112 116 L114 140 H86 Z"/>
+  <path d="M92 140 L84 164 M108 140 L118 162"/>
+  <!-- следы ухода -->
+  <path d="M64 158 H76 M58 150 H68" stroke-dasharray="3 6"/>
+  <!-- земля -->
+  <path d="M16 178 H184" stroke-dasharray="7 9"/>
+</svg>

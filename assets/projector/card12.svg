@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- бараки на заднем плане -->
+  <path d="M108 96 V64 H184 V96"/>
+  <path d="M104 64 L146 44 L188 64"/>
+  <path d="M124 96 V76 H140 V96 M156 96 V76 H172 V96"/>
+  <!-- стрелец первый -->
+  <circle cx="40" cy="104" r="10"/>
+  <path d="M30 96 Q40 84 50 96"/>
+  <path d="M30 114 L40 108 L50 114 L54 152 H26 Z"/>
+  <path d="M32 152 L30 174 M48 152 L50 174"/>
+  <!-- алебарда -->
+  <path d="M60 174 V70"/>
+  <path d="M60 70 L54 58 L60 62 L66 58 Z"/>
+  <path d="M60 82 Q72 78 70 66"/>
+  <!-- стрелец второй -->
+  <circle cx="92" cy="112" r="10"/>
+  <path d="M82 104 Q92 92 102 104"/>
+  <path d="M82 122 L92 116 L102 122 L106 156 H78 Z"/>
+  <path d="M84 156 L82 174 M100 156 L102 174"/>
+  <!-- пищаль второго -->
+  <path d="M112 174 L118 84"/>
+  <path d="M114 96 L124 92"/>
+  <!-- ропот: короткие штрихи над головами -->
+  <path d="M28 82 L22 74 M52 82 L58 74 M84 90 L78 82 M102 90 L108 82" stroke-dasharray="3 4"/>
+  <!-- земля -->
+  <path d="M12 184 H188" stroke-dasharray="7 9"/>
+</svg>

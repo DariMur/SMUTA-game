@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- кафедра: высокий престол под аркой -->
+  <path d="M62 168 V92 Q100 56 138 92 V168"/>
+  <path d="M70 100 Q100 70 130 100"/>
+  <path d="M76 168 V128 H124 V168"/>
+  <path d="M76 144 H124"/>
+  <!-- ступени -->
+  <path d="M54 168 H146"/>
+  <path d="M46 178 H154"/>
+  <!-- митра над кафедрой -->
+  <path d="M86 52 Q86 34 100 30 Q114 34 114 52"/>
+  <path d="M86 52 H114"/>
+  <path d="M100 30 V20"/>
+  <path d="M94 24 H106"/>
+  <path d="M92 44 H108"/>
+  <!-- посох патриарха справа -->
+  <path d="M162 168 V64"/>
+  <path d="M162 64 Q150 60 152 48 Q154 38 164 40"/>
+  <path d="M154 84 H170"/>
+  <!-- земля -->
+  <path d="M16 186 H184" stroke-dasharray="7 9"/>
+</svg>

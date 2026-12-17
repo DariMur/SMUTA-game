@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- свеча -->
+  <path d="M156 150 V104"/>
+  <path d="M148 150 H164"/>
+  <path d="M150 104 H162"/>
+  <path d="M156 96 Q150 88 156 78 Q162 88 156 96"/>
+  <path d="M156 70 V62" stroke-dasharray="2 5"/>
+  <!-- письмо первое -->
+  <path d="M28 78 H104 V130 H28 Z"/>
+  <path d="M28 78 L66 106 L104 78"/>
+  <circle cx="66" cy="122" r="7"/>
+  <!-- письмо второе, поверх -->
+  <path d="M64 104 H140 V156 H64 Z"/>
+  <path d="M64 104 L102 132 L140 104"/>
+  <!-- печать заговора -->
+  <circle cx="102" cy="148" r="8"/>
+  <circle cx="102" cy="148" r="3"/>
+  <!-- тайные строки выглядывают -->
+  <path d="M36 66 H84" stroke-dasharray="5 5"/>
+  <path d="M44 56 H76" stroke-dasharray="5 5"/>
+  <!-- стол -->
+  <path d="M16 168 H184" stroke-dasharray="7 9"/>
+</svg>

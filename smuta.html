@@ -148,18 +148,30 @@
 
   /* ВСТУПЛЕНИЕ (U-02) */
   #s-intro{flex-direction:column;align-items:center;justify-content:center;text-align:center;
-           padding:160px 200px 80px}
+           padding:150px 160px 50px}
   #s-intro .kick{font-size:15px;letter-spacing:.42em;text-transform:uppercase;color:#8a7a60;margin-bottom:26px}
   #s-intro h2{font-size:64px;font-weight:500;letter-spacing:.14em;margin-bottom:36px}
   #s-intro .rule{width:280px;height:1px;margin:0 0 36px;
     background:linear-gradient(90deg,transparent,rgba(179,58,43,.75),transparent)}
-  #s-intro p{font-size:30px;line-height:1.6;color:#d8c9a8;max-width:1240px}
+  #s-intro p{font-size:30px;line-height:1.55;color:#d8c9a8;max-width:1400px}
   #s-intro .hint{font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#6d6047;margin-top:34px}
   #s-intro .btn{margin-top:40px}
 
-  /* ИГРА */
-  #s-game{padding:166px 54px 40px;gap:44px}
-  .chp{flex:0 0 660px;display:flex;flex-direction:column;
+  /* ИГРА: вопрос — широкий акцентный блок НАД обеими колонками (U-06) */
+  #s-game{padding:156px 54px 32px;flex-direction:column;gap:18px}
+  .qband{flex:0 0 auto;position:relative;padding:16px 44px 20px;
+         border:1px solid rgba(200,155,74,.55);
+         background:linear-gradient(100deg,rgba(200,155,74,.17),rgba(200,155,74,.05) 55%,rgba(179,58,43,.09));
+         box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,240,200,.12)}
+  .qband::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+         background:linear-gradient(180deg,#c89b4a,#8a6a2e)}
+  .qband .qk{display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+         font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#a8946f}
+  .qband h3{font-size:calc(58px*var(--fscale,1));font-weight:600;letter-spacing:.015em;
+         color:#f7eed8;margin-top:6px;line-height:1.14;
+         text-shadow:0 2px 30px rgba(200,155,74,.35)}
+  .gamerow{flex:1;display:flex;gap:40px;min-height:0}
+  .chp{flex:0 0 620px;display:flex;flex-direction:column;
        background:linear-gradient(168deg,#efe4c9,#ddcba6);border-radius:3px;
        box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.4);
        padding:26px 38px 32px;color:#241a12;position:relative;overflow:hidden}
@@ -173,31 +185,26 @@
   .chp .art .niche{position:absolute;left:16%;right:16%;top:6px;bottom:0;border:1px solid rgba(90,62,32,.22);
     border-bottom:none;border-radius:190px 190px 0 0;
     background:radial-gradient(120% 100% at 50% 100%,rgba(179,58,43,.1),transparent 72%)}
-  .chp .art svg{position:relative;width:280px;height:280px;stroke:#3b2a1c;fill:none;stroke-width:2.4;
+  .chp .art svg{position:relative;width:230px;height:230px;stroke:#3b2a1c;fill:none;stroke-width:2.4;
     stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-  .chp .art img{position:relative;width:300px;height:300px;object-fit:contain;opacity:.92}
-  .chp .who{padding-top:18px;border-top:1px solid rgba(90,62,32,.28);text-align:center}
-  .chp .who b{display:block;font-size:27px;letter-spacing:.14em;text-transform:uppercase;
-              color:#6b4a26;font-weight:700}
-  .chp .quote{margin-top:18px;font-size:22px;line-height:1.45;color:#3a2c1c;text-align:center}
+  .chp .art img{position:relative;width:250px;height:250px;object-fit:contain;opacity:.92}
+  .chp .who{padding-top:14px;border-top:1px solid rgba(90,62,32,.28);text-align:center}
+  .chp .who b{display:block;font-size:calc(23px*var(--fscale,1));letter-spacing:.12em;text-transform:uppercase;
+             color:#6b4a26;font-weight:700}
+  .chp .quote{margin-top:12px;font-size:calc(19px*var(--fscale,1));line-height:1.42;color:#3a2c1c;text-align:center}
 
   .col{flex:1;display:flex;flex-direction:column;min-width:0}
-  /* U-06: вопрос — самое заметное */
-  .qhead{padding-bottom:18px;border-bottom:1px solid rgba(200,155,74,.18);margin-bottom:4px}
-  .qhead span{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#7d6c52}
-  .qhead h3{font-size:46px;font-weight:500;letter-spacing:.03em;color:#f0e5cd;margin-top:10px;line-height:1.12;
-            text-shadow:0 2px 24px rgba(200,155,74,.15)}
-  .opts{display:flex;flex-direction:column;gap:16px;justify-content:center;flex:1}
-  .opt{position:relative;display:flex;align-items:center;gap:24px;padding:12px 30px;
+  .opts{display:flex;flex-direction:column;gap:14px;justify-content:center;flex:1;min-height:0}
+  .opt{position:relative;display:flex;align-items:center;gap:20px;padding:10px 26px;
        border:1px solid rgba(233,220,192,.2);background:rgba(233,220,192,.03);
        transition:border-color .2s,background .2s;overflow:hidden;
-       flex:1 1 0;min-height:118px;max-height:210px}
+       flex:1 1 0;min-height:104px;max-height:210px}
   .opt .k{flex:0 0 54px;height:54px;border:1px solid rgba(200,155,74,.45);color:#c89b4a;
-          display:flex;align-items:center;justify-content:center;font-size:21px;z-index:2;
-          transition:all .2s}
+         display:flex;align-items:center;justify-content:center;font-size:21px;z-index:2;
+         transition:all .2s}
   .opt .mid{flex:1;min-width:0;z-index:2}
-  .opt .n{font-size:26px;line-height:1.28;color:#e4d7ba;transition:color .2s}
-  .opt .fx{font-size:15.5px;line-height:1.4;color:#9a8a6a;margin-top:7px;font-variant-numeric:tabular-nums}
+  .opt .n{font-size:calc(24px*var(--fscale,1));line-height:1.25;color:#e4d7ba;transition:color .2s}
+  .opt .fx{font-size:calc(15px*var(--fscale,1));line-height:1.35;color:#9a8a6a;margin-top:6px;font-variant-numeric:tabular-nums}
   .opt .fx b{color:#b3a284;font-weight:500}
   .opt .fx .dep{color:#e0796a}
   .opt .pv{z-index:2;text-align:right;flex:0 0 auto;min-width:86px}
@@ -210,7 +217,7 @@
   .opt.win .cnt{color:#e0796a}
   .opt.dim{opacity:.5}
 
-  .bar{display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-top:16px;
+  .bar{display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:12px;
        border-top:1px solid rgba(233,220,192,.12);font-size:15px;color:#a8946f;
        letter-spacing:.14em;text-transform:uppercase;min-height:52px;gap:20px}
   .bar .l{display:flex;align-items:center;gap:14px}
@@ -224,7 +231,7 @@
   .conov{position:absolute;inset:0;z-index:18;display:none;align-items:center;justify-content:center;
          background:rgba(6,5,4,.92);backdrop-filter:blur(5px)}
   .conov.on{display:flex}
-  .concard{width:1180px;max-height:900px;background:linear-gradient(168deg,#efe4c9,#ddcba6);
+  .concard{width:1180px;max-height:940px;background:linear-gradient(168deg,#efe4c9,#ddcba6);
            border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.4);
            padding:44px 64px 38px;color:#241a12;position:relative;overflow:hidden;
            display:flex;flex-direction:column;animation:conin .4s ease}
@@ -247,9 +254,7 @@
   .conchip.up{border-color:rgba(95,125,74,.7);color:#3f5a2c}
   .conchip.down{border-color:rgba(179,58,43,.6);color:#8d2c1c}
   .conchip.flag{border-color:#8d2c1c;color:#8d2c1c;text-transform:uppercase;font-size:16px;letter-spacing:.1em}
-  .concard .debt{margin-top:18px;padding:12px 18px;border:1px dashed rgba(141,44,28,.6);
-                 font-size:19px;line-height:1.45;color:#8d2c1c;position:relative;z-index:2;
-                 background:rgba(179,58,43,.05)}
+
   .concard .cfoot{display:flex;justify-content:space-between;align-items:center;margin-top:30px;
                   position:relative;z-index:2;gap:24px}
   .concard .cnext{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:rgba(90,62,32,.75);
@@ -260,19 +265,19 @@
   .concard .cbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#8a6a2e}
 
   /* ФИНАЛ */
-  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:150px 120px 50px;text-align:center}
-  #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:18px}
-  #s-final h2{font-size:58px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:14px}
-  #s-final .cause{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:#a8946f;margin-bottom:20px}
-  #s-final .txt{font-size:23px;line-height:1.55;color:#c9b99b;max-width:1180px;margin-bottom:26px}
-  .epi{width:100%;max-width:1180px;text-align:left;margin-bottom:22px}
-  .epi h4{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;margin-bottom:12px;font-weight:400}
-  .epi div{font-size:19px;line-height:1.5;color:#d8c9a8;padding-left:22px;position:relative;margin-bottom:8px}
+  #s-final{flex-direction:column;align-items:center;justify-content:center;padding:138px 100px 30px;text-align:center}
+  #s-final .kick{font-size:14px;letter-spacing:.4em;text-transform:uppercase;color:#8a7a60;margin-bottom:14px}
+  #s-final h2{font-size:54px;font-weight:500;letter-spacing:.1em;line-height:1.1;margin-bottom:10px}
+  #s-final .cause{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:#a8946f;margin-bottom:14px}
+  #s-final .txt{font-size:23px;line-height:1.5;color:#c9b99b;max-width:1240px;margin-bottom:18px}
+  .epi{width:100%;max-width:1240px;text-align:left;margin-bottom:14px}
+  .epi h4{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#8a7a60;margin-bottom:10px;font-weight:400}
+  .epi div{font-size:19px;line-height:1.45;color:#d8c9a8;padding-left:22px;position:relative;margin-bottom:6px}
   .epi div::before{content:"—";position:absolute;left:0;color:#c89b4a}
-  .chron{display:grid;grid-template-columns:1fr 1fr;gap:8px 60px;text-align:left;width:100%;
-         max-width:1320px;border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
-         padding:20px 0;margin-bottom:26px;max-height:280px;overflow:hidden}
-  .chron div{font-size:15.5px;line-height:1.45;color:#a8946f;padding-left:18px;position:relative}
+  .chron{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 36px;text-align:left;width:100%;
+         max-width:1460px;border-top:1px solid rgba(200,155,74,.2);border-bottom:1px solid rgba(200,155,74,.2);
+         padding:14px 0;margin-bottom:18px;max-height:210px;overflow:hidden}
+  .chron div{font-size:14px;line-height:1.4;color:#a8946f;padding-left:16px;position:relative}
   .chron div::before{content:"·";position:absolute;left:2px;color:#b33a2b}
   #s-final .foot{display:flex;gap:26px;align-items:center}
 
@@ -284,28 +289,35 @@
   .endbtn.tgl.on{border-color:#c89b4a;color:#c89b4a;background:rgba(200,155,74,.12)}
   .endbtn.tgl:hover{border-color:#c89b4a;color:#c89b4a;background:rgba(200,155,74,.16)}
 
-  /* P-03: режим крупного текста (класс на body, размеры внутри stage) */
-  body.big .qhead h3{font-size:56px}
-  body.big .opt .n{font-size:33px}
-  body.big .opt .fx{font-size:20px;color:#b3a284}
-  body.big .opt .cnt{font-size:38px}
-  body.big .opt .pct{font-size:22px}
-  body.big .opt{max-height:230px}
-  body.big .chp .quote{font-size:27px}
-  body.big .chp .who b{font-size:31px}
-  body.big .bar{font-size:18px}
-  body.big .bar .r{font-size:16px}
-  body.big #s-intro p{font-size:36px}
-  body.big .concard h3{font-size:42px}
-  body.big .concard .ctext{font-size:30px}
-  body.big .conchip{font-size:25px}
-  body.big .concard .debt{font-size:23px}
-  body.big #s-final .txt{font-size:27px}
-  body.big .epi div{font-size:23px}
-  body.big .chron div{font-size:18px}
-  body.big .stat .lbl{font-size:12.5px}
-  body.big .stat .val{font-size:21px}
-  body.big .stat .st{font-size:12px}
+  /* P-03: ползунок размера текста — множитель --fscale на stage (0.85..1.6).
+     Главный контент (вопрос/варианты/эффекты/подводка) масштабируется прямо;
+     вторичные экраны clamp'ятся, чтобы ничего не обрезалось на максимуме. */
+  .fsw{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:150px}
+  .fsw i{font-style:normal;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#7d6c52}
+  .fsw .row{display:flex;align-items:center;gap:8px}
+  .fsw .aa{color:#8a7a60;font-size:12px;line-height:1}
+  .fsw .aa.big{font-size:19px;color:#c89b4a}
+  input[type=range].fsrange{-webkit-appearance:none;appearance:none;width:118px;height:22px;
+       background:transparent;cursor:pointer}
+  input[type=range].fsrange::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+       background:linear-gradient(90deg,#6f5117,#c89b4a);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+  input[type=range].fsrange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+       width:16px;height:16px;border-radius:50%;margin-top:-6px;
+       background:radial-gradient(60% 60% at 35% 30%,#f4e3b2,#c89b4a 60%,#8a6a2e);
+       border:1px solid #5c400f;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+  input[type=range].fsrange::-moz-range-track{height:4px;border-radius:2px;
+       background:linear-gradient(90deg,#6f5117,#c89b4a)}
+  input[type=range].fsrange::-moz-range-thumb{width:15px;height:15px;border-radius:50%;
+       background:radial-gradient(60% 60% at 35% 30%,#f4e3b2,#c89b4a 60%,#8a6a2e);
+       border:1px solid #5c400f}
+  .opt .cnt{font-size:calc(32px*var(--fscale,1))}
+  .opt .pct{font-size:calc(17px*var(--fscale,1))}
+  #s-intro p{font-size:clamp(26px,calc(30px*var(--fscale,1)),38px)}
+  .concard h3{font-size:clamp(32px,calc(36px*var(--fscale,1)),44px)}
+  .concard .ctext{font-size:clamp(23px,calc(25px*var(--fscale,1)),30px)}
+  .conchip{font-size:clamp(19px,calc(21px*var(--fscale,1)),26px)}
+  #s-final .txt{font-size:clamp(21px,calc(23px*var(--fscale,1)),30px)}
+  .epi div{font-size:clamp(17px,calc(19px*var(--fscale,1)),24px)}
 
   /* ── монета ── */
   .coinov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;
@@ -405,7 +417,7 @@
 <div id="stage">
 
   <div class="hud" id="hud">
-    <div class="brand"><b>СМУТА</b><i id="hudSub">Хлеб в долг</i></div>
+    <div class="brand"><b>СМУТА</b><i id="hudSub">Пятнадцать решений</i></div>
     <div class="stats" id="stats"></div>
     <div class="depstamp" id="depStamp">Внешняя зависимость</div>
     <div class="hudr">
@@ -420,7 +432,12 @@
         </div>
         <i id="tlabel">секунд</i>
       </div>
-      <button class="endbtn tgl" id="bBig" title="Крупный текст (T)">Аа крупно</button>
+      <div class="fsw" title="Размер текста (T — дефолт ↔ крупный)">
+        <i>Размер текста</i>
+        <div class="row"><span class="aa">Аа</span>
+          <input type="range" class="fsrange" id="fsRange" min="0.85" max="1.6" step="0.05" value="1">
+          <span class="aa big">Аа</span></div>
+      </div>
       <button class="endbtn tgl" id="bHold" title="Держать карточку итогов до команды (H)">Держать итоги</button>
       <button class="endbtn" id="bEnd" title="Завершить игру досрочно (Esc)">Завершить</button>
     </div>
@@ -430,10 +447,10 @@
 
   <!-- ТИТУЛ -->
   <section class="screen on" id="s-title">
-    <div class="kick">Хлеб в долг · Москва</div>
+    <div class="kick">Пятнадцать решений · Москва</div>
     <h1>СМУТА</h1>
     <div class="rule"></div>
-    <p>Хлеб кончился, обещания множатся. Вы — совет при престоле, и каждое решение записывается в историю.</p>
+    <p>Хлеб кончился, обещания множатся. Вы — совет при престоле: пятнадцать решений отделяют страну от выхода из Смуты или от новой беды.</p>
     <p class="small">Зал голосует · совет решает · история записывает</p>
     <button class="btn" id="bStart">Собрать участников</button>
   </section>
@@ -465,30 +482,35 @@
   <!-- ВСТУПЛЕНИЕ (U-02) -->
   <section class="screen" id="s-intro">
     <div class="kick">Вступление · совет при престоле</div>
-    <h2>Хлеб в долг</h2>
+    <h2>Пятнадцать решений</h2>
     <div class="rule"></div>
-    <p>На торгу хлеба нет. Монастыри ещё держат житницы, бояре берегут зерно, а по дорогам идут слухи о новом государе. Вы — совет при престоле. Ваши решения определят, кто накормит города, кому поверит войско и на чьих условиях страна переживёт Смуту.</p>
-    <div class="hint">Пять решений · голосуйте с телефона · ведущий продолжает</div>
+    <p id="introP"></p>
+    <div class="hint">Пятнадцать решений · три акта · голосуйте с телефона · ведущий продолжает</div>
     <button class="btn" id="bIntro">Продолжить</button>
   </section>
 
   <!-- ИГРА -->
   <section class="screen" id="s-game">
-    <div class="chp" id="chp">
-      <div class="chp-top">
-        <span class="rnd" id="cRound">Раунд 1</span>
-        <span class="yr" id="cSceneNo">Сцена 1 / 5</span>
-      </div>
-      <div class="art"><div class="niche"></div><div id="cArt"></div></div>
-      <div class="who"><b id="cName">Пустые торги</b></div>
-      <div class="quote" id="cText"></div>
+    <div class="qband">
+      <div class="qk"><span>Решение совета</span><span id="qAct">Акт I · Сцена 1/5</span></div>
+      <h3 id="qTitle"></h3>
     </div>
-    <div class="col">
-      <div class="qhead"><span>Решение совета</span><h3 id="qTitle">Чем накормить город до весны?</h3></div>
-      <div class="opts" id="opts"></div>
-      <div class="bar">
-        <div class="l"><span>Явка</span><b id="voteN">0 / 0</b><div class="dots" id="dots"></div></div>
-        <div class="r"><span id="barHint">ждите голосов</span><br>проценты — от всех участников</div>
+    <div class="gamerow">
+      <div class="chp" id="chp">
+        <div class="chp-top">
+          <span class="rnd" id="cRound">Раунд 1</span>
+          <span class="yr" id="cSceneNo">Сцена 1/15 · Акт I</span>
+        </div>
+        <div class="art"><div class="niche"></div><div id="cArt"></div></div>
+        <div class="who"><b id="cName">Пустые торги</b></div>
+        <div class="quote" id="cText"></div>
+      </div>
+      <div class="col">
+        <div class="opts" id="opts"></div>
+        <div class="bar">
+          <div class="l"><span>Явка</span><b id="voteN">0 / 0</b><div class="dots" id="dots"></div></div>
+          <div class="r"><span id="barHint">ждите голосов</span><br>проценты — от всех участников</div>
+        </div>
       </div>
     </div>
   </section>
@@ -515,7 +537,7 @@
       <div class="ctext" id="conText"></div>
       <div class="dtitle">Что изменилось на самом деле</div>
       <div class="chips" id="conChips"></div>
-      <div class="debt" id="conDebt" style="display:none"></div>
+
       <div class="cfoot">
         <span class="cnext" id="conNext"></span>
         <button class="btn" id="bCon">Продолжить</button>
@@ -576,91 +598,732 @@ const ART = {
   gate:`<svg viewBox="0 0 200 200"><path d="M52 168 V72 H148 V168"/><path d="M80 168 V112 Q100 94 120 112 V168"/><path d="M52 72 L100 44 L148 72"/><path d="M100 44 V24"/></svg>`,
   purse:`<svg viewBox="0 0 200 200"><path d="M70 82 Q70 56 100 56 Q130 56 130 82"/><path d="M58 82 H142 Q150 82 148 94 L138 156 Q136 168 124 168 H76 Q64 168 62 156 L52 94 Q50 82 58 82 Z"/><path d="M88 112 H112 M100 100 V124"/></svg>`,
   scroll:`<svg viewBox="0 0 200 200"><path d="M66 48 H136 Q146 48 146 60 V152 Q146 164 136 164 H66 Q56 164 56 152 V60 Q56 48 66 48 Z"/><path d="M76 76 H126 M76 96 H126 M76 116 H126 M76 136 H104"/></svg>`,
-  chain:`<svg viewBox="0 0 200 200"><path d="M44 64 L74 94"/><path d="M74 94 L104 64"/><path d="M104 64 L134 94"/><path d="M134 94 L164 64" stroke-dasharray="8 8"/><path d="M134 94 L164 124"/><path d="M44 64 L74 34"/></svg>`
+  chain:`<svg viewBox="0 0 200 200"><path d="M44 64 L74 94"/><path d="M74 94 L104 64"/><path d="M104 64 L134 94"/><path d="M134 94 L164 64" stroke-dasharray="8 8"/><path d="M134 94 L164 124"/><path d="M44 64 L74 34"/></svg>`,
+  granary:`<svg viewBox="0 0 200 200"><path d="M56 160 V84 L100 52 L144 84 V160"/><path d="M48 86 L100 46 L152 86"/><path d="M84 160 V116 H116 V160"/><path d="M100 46 V28"/><path d="M92 36 H108"/><path d="M40 160 H160" stroke-dasharray="7 9"/></svg>`,
+  scales:`<svg viewBox="0 0 200 200"><path d="M100 40 V150"/><path d="M52 60 H148"/><path d="M52 60 L36 100 H68 Z"/><path d="M148 60 L132 108 H164 Z"/><path d="M36 100 Q52 112 68 100"/><path d="M132 108 Q148 120 164 108"/><path d="M78 150 H122"/><circle cx="100" cy="34" r="6"/></svg>`,
+  coins:`<svg viewBox="0 0 200 200"><circle cx="76" cy="96" r="30"/><path d="M66 86 H86 M76 76 V116"/><circle cx="128" cy="120" r="30"/><path d="M118 110 H138 M128 100 V140"/><path d="M40 158 H160" stroke-dasharray="7 9"/></svg>`,
+  banner:`<svg viewBox="0 0 200 200"><path d="M64 172 V32"/><path d="M64 40 H148 L132 64 L148 88 H64"/><path d="M56 172 H80"/><path d="M64 32 L58 22 L64 26 L70 22 Z"/><path d="M96 56 H124"/></svg>`,
+  riot:`<svg viewBox="0 0 200 200"><circle cx="56" cy="96" r="10"/><circle cx="100" cy="86" r="10"/><circle cx="144" cy="96" r="10"/><path d="M40 150 Q56 116 72 150"/><path d="M84 146 Q100 106 116 146"/><path d="M128 150 Q144 116 160 150"/><path d="M78 66 L92 46 M122 66 L108 46"/><path d="M36 164 H164" stroke-dasharray="7 9"/></svg>`,
+  letters:`<svg viewBox="0 0 200 200"><path d="M44 70 H120 V126 H44 Z"/><path d="M44 70 L82 100 L120 70"/><path d="M84 96 H160 V152 H84 Z"/><path d="M84 96 L122 126 L160 96"/><circle cx="150" cy="146" r="8"/></svg>`,
+  cathedra:`<svg viewBox="0 0 200 200"><path d="M64 160 V96 Q100 60 136 96 V160"/><path d="M64 116 H136"/><path d="M76 160 V132 H124 V160"/><path d="M100 60 V30"/><path d="M88 42 H112"/><path d="M52 160 H148"/><path d="M100 30 L94 20 L100 24 L106 20 Z"/></svg>`,
+  strelets:`<svg viewBox="0 0 200 200"><circle cx="88" cy="60" r="12"/><path d="M76 48 L88 34 L100 48"/><path d="M88 72 V122"/><path d="M74 84 L88 76 L102 84 L106 126 H70 Z"/><path d="M78 126 L74 164 M98 126 L102 164"/><path d="M124 34 V164"/><path d="M118 44 H130"/><path d="M124 34 L120 24 L124 28 L128 24 Z"/></svg>`
 };
 
 /* ═══════════════ ПОКАЗАТЕЛИ ═══════════════
-   Маппинг буквенных ключей сценария (story-decisions.md) в полные ключи stats:
-   N→people, B→boyars, C→church, W→army, F→food, K→treasury, L→pretender, D→depend.
-   В /api/host stats уходят с полными ключами, story.options.effects — с буквенными. */
-const KEYMAP = {N:'people', B:'boyars', C:'church', W:'army', F:'food', K:'treasury', L:'pretender', D:'depend'};
-const LETTER = {people:'N', boyars:'B', church:'C', army:'W', food:'F', treasury:'K', pretender:'L', depend:'D'};
-const NAMES  = {N:'Народ', B:'Бояре', C:'Церковь', W:'Войско', F:'Хлеб', K:'Казна', L:'Лжедмитрий', D:'Внешняя зависимость'};
-const START_STATS = {people:50, boyars:50, church:50, army:50, food:35, treasury:45, pretender:20, depend:0};
+   Сценарий story-decisions-15.md: 4 ключевых параметра N,E,W,K (видимые в HUD)
+   + скрытые L (влияние Лжедмитрия) и D (внешняя зависимость, необратимый флаг).
+   Маппинг буквенных ключей в полные ключи stats:
+   N→people, E→elite, W→army, K→treasury, L→pretender, D→depend.
+   В /api/host stats уходят с полными ключами, story.options.effects и
+   consequence.deltas — с буквенными. L и D НЕ показываются числами в HUD:
+   про L игрок узнаёт из текстов, D — печать «Внешняя зависимость». */
+const KEYMAP = {N:'people', E:'elite', W:'army', K:'treasury', L:'pretender', D:'depend'};
+const LETTER = {people:'N', elite:'E', army:'W', treasury:'K', pretender:'L', depend:'D'};
+const NAMES  = {N:'Народ', E:'Знать', W:'Войско', K:'Казна', L:'Лжедмитрий', D:'Внешняя зависимость'};
+const START_STATS = {people:50, elite:50, army:50, treasury:45, pretender:20, depend:0};
 
 const METERS = [
-  {key:'people',   label:'Народ',       ic:`<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.4"/><path d="M5 20v-2.6a7 7 0 0 1 14 0V20"/></svg>`},
-  {key:'boyars',   label:'Бояре',       ic:`<svg viewBox="0 0 24 24"><path d="M4 17 12 4l8 13"/><path d="M4 17h16"/><path d="M9 21h6"/></svg>`},
-  {key:'church',   label:'Церковь',     ic:`<svg viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M7 8h10"/><path d="M9 22V13h6v9"/></svg>`},
-  {key:'army',     label:'Войско',      ic:`<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M16 3l5 5"/><path d="M3 17l4 4"/></svg>`},
-  {key:'food',     label:'Хлеб',        ic:`<svg viewBox="0 0 24 24"><path d="M5 15 Q5 8 12 8 Q19 8 19 15 Z"/><path d="M5 15h14"/><path d="M12 8V5"/></svg>`},
-  {key:'treasury', label:'Казна',       ic:`<svg viewBox="0 0 24 24"><path d="M8 7 Q8 3.5 12 3.5 Q16 3.5 16 7"/><path d="M6 7h12l-1.6 12.5H7.6 Z"/><path d="M10 12h4"/></svg>`},
-  {key:'pretender',label:'Лжедмитрий',  ic:`<svg viewBox="0 0 24 24"><path d="M6 6h12q1 0 .8 2Q17.5 16 12 19 Q6.5 16 5.2 8 Q5 6 6 6 Z"/><path d="M8.5 10q1.2-.9 2.4 0"/><path d="M13.1 10q1.2-.9 2.4 0"/></svg>`}
+  {key:'people',   label:'Народ',  ic:`<svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.4"/><path d="M5 20v-2.6a7 7 0 0 1 14 0V20"/></svg>`},
+  {key:'elite',    label:'Знать',  ic:`<svg viewBox="0 0 24 24"><path d="M4 17 12 4l8 13"/><path d="M4 17h16"/><path d="M9 21h6"/></svg>`},
+  {key:'army',     label:'Войско', ic:`<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M16 3l5 5"/><path d="M3 17l4 4"/></svg>`},
+  {key:'treasury', label:'Казна',  ic:`<svg viewBox="0 0 24 24"><path d="M8 7 Q8 3.5 12 3.5 Q16 3.5 16 7"/><path d="M6 7h12l-1.6 12.5H7.6 Z"/><path d="M10 12h4"/></svg>`}
 ];
+const ACTS = ['I','II','III'];
+const ACT_NAMES = ['Хлеб и казна','Обещания и измены','Кто держит власть'];
+const TOTAL_ROUNDS = 15;
 
-/* ═══════════════ СЦЕНАРИЙ «Хлеб в долг» ═══════════════
-   Тексты, эффекты и последствия — дословно из artifacts/story-decisions.md.
-   Буквенные ключи эффектов: N,B,C,W,F,K,L; D:1 — необратимый флаг зависимости. */
+/* ═══════════════ СЦЕНАРИЙ «Смута: пятнадцать решений» ═══════════════
+   Тексты, эффекты и последствия — дословно из artifacts/story-decisions-15.md
+   (сверка: artifacts/impl/check_story15_sync.py). 15 раундов, 3 акта по 5 сцен.
+   Буквенные ключи эффектов: N,E,W,K,L; D:1 — необратимый флаг зависимости. */
 const STORY = [
-{round:1, scene:'Пустые торги', q:'Чем накормить город до весны?',
- lead:'На торгу хлеба нет. Монастыри готовы открыть житницы, если казна поможет с подвозом.',
- art:'assets/projector/card1.svg', fallback:'bread',
- opts:[
-  {id:'1A', n:'Поддержать раздачу через монастыри', e:{F:18,N:8,C:15,K:-10}, w:3,
-   c:'К житницам пришли с пустыми мешками, ушли с хлебом. Духовенство запомнило, что совет сдержал слово.'},
-  {id:'1B', n:'Выкупить зерно у бояр', e:{F:22,N:5,B:12,K:-20}, w:2,
-   c:'Хлеб снова появился на торгу. Бояре довольны сделкой, но казна заметно опустела.'},
-  {id:'1C', n:'Сберечь посевное зерно', e:{F:-10,N:-15,C:-10,K:8,L:12}, w:1,
-   c:'Посевное зерно осталось в закромах, но город голодает. Люди стали внимательнее слушать обещания самозванца.'}
- ]},
-{round:2, scene:'Обещание у ворот', q:'Как ответить Лжедмитрию?',
- lead:'Самозванец обещает горожанам хлеб, а боярам — неприкосновенность запасов.',
- art:'assets/projector/card2.svg', fallback:'gate',
- opts:[
-  {id:'2A', n:'Созвать открытый совет', e:{N:6,C:12,B:4,L:-8}, w:3,
-   c:'Государь ответил за прежние решения перед советом. У Лжедмитрия стало меньше сторонников.'},
-  {id:'2B', n:'Начать переговоры с Лжедмитрием', e:{B:4,W:-8,C:-8,L:22}, w:2,
-   c:'Совет выиграл время. Лжедмитрий использовал его, чтобы обзавестись союзниками при дворе.'},
-  {id:'2C', n:'Отказать ему в признании и покончить с переговорами', e:{W:10,B:-12,L:8}, w:2,
-   c:'Войско поддержало твёрдый ответ, но часть бояр втайне перешла на сторону соперника.'}
- ]},
-{round:3, scene:'Обозы за пошлины', q:'Чем заплатить за хлеб?',
- lead:'Внешний покровитель предлагает зерно взамен на право собирать пограничные пошлины.',
- art:'assets/projector/card3.svg', fallback:'purse',
- opts:[
-  {id:'3A', n:'Уступить пограничные пошлины', e:{F:24,N:5,K:-12,C:-8,D:1}, w:2,
-   c:'Обозы пришли, но пошлины теперь собирает чужая сторона. Помощь отсрочила голод, не восстановив хозяйство.'},
-  {id:'3B', n:'Купить малую партию без уступок', e:{F:12,K:-16}, w:3,
-   c:'Купцы привезли зерно по разовой сделке. Пошлины остались у страны, но запасов ненадолго.'},
-  {id:'3C', n:'Обойтись местными запасами', e:{F:-10,K:5,N:-6,C:7}, w:2,
-   c:'Раздачу продолжили из местных житниц. Денежных уступок нет, запас хлеба тает.'}
- ]},
-{round:4, scene:'Тайная грамота', q:'Что сделать с тайным обещанием Лжедмитрия?',
- lead:'В грамоте он обещал внешнему покровителю право утверждать наместников, не поставив своих союзников в известность.',
- art:'assets/projector/card4.svg', fallback:'scroll',
- opts:[
-  {id:'4A', n:'Огласить грамоту на общем совете', e:{C:12,N:6,B:-8,L:-14}, w:3,
-   c:'Грамоту прочли вслух. Часть союзников отвернулась от Лжедмитрия; бояре недовольны, что их втянули в публичный спор.'},
-  {id:'4B', n:'Позвать духовенство посредником', e:{C:16,B:5,W:-4,L:-6}, w:2,
-   c:'Духовенство добилось переговоров. При дворе стало тише, хотя войско ждёт более определённого решения.'},
-  {id:'4C', n:'Скрыть грамоту ради новых поставок', e:{F:8,C:-28,B:-6,L:12}, w:1,
-   c:'Купцы согласились подвезти ещё хлеба. Когда о грамоте узнали, духовенство сочло молчание обманом.'}
- ]},
-{round:5, scene:'Кто держит ключи', q:'На чью поддержку опереться?',
- lead:'Города требуют хлеба и ясного ответа: кто будет распоряжаться казной и назначать наместников?',
- art:'assets/projector/card5.svg', fallback:'chain',
- opts:[
-  {id:'5A', n:'Собрать соглашение городов, бояр и духовенства', e:{N:10,B:8,C:10,W:4,F:-6,L:-8}, w:3,
-   c:'Города получили часть хлеба и подписали соглашение. Оно не отменяет обещаний, уже данных внешнему покровителю.'},
-  {id:'5B', n:'Принять внешнее поручительство', e:{F:18,W:8,K:-10,C:-10,D:1}, w:2,
-   c:'Обозы идут под чужими печатями. Казна и наместники теперь зависят от условий покровителя.'},
-  {id:'5C', n:'Править без общего соглашения', e:{W:10,B:-15,C:-15,N:-10,L:10}, w:1,
-   c:'Часть войска осталась при государе, но бояре и духовенство отвернулись от двора.'}
- ]}
+{
+"round": 1,
+"act": 1,
+"scene": "Пустые торги",
+"q": "Чем накормить город?",
+"lead": "На торгу хлеба нет, а монастыри ещё держат житницы. Город голодает и всё внимательнее слушает слухи о самозванце.",
+"art": "assets/projector/card1.svg",
+"fallback": "bread",
+"opts": [
+{
+"id": "1A",
+"n": "Раздать хлеб из монастырских житниц",
+"e": {
+"N": 10,
+"E": 8,
+"K": -12
+},
+"w": 3,
+"c": "К житницам пришли с пустыми мешками, ушли с хлебом. Духовенство запомнило доброе слово, но подвоз опустошил казну."
+},
+{
+"id": "1B",
+"n": "Выкупить зерно у бояр по высокой цене",
+"e": {
+"N": 6,
+"E": 10,
+"K": -18
+},
+"w": 2,
+"c": "Хлеб вернулся на торг, бояре довольны сделкой. Казна заметно потяжелела на дне — платить войску будет нечем."
+},
+{
+"id": "1C",
+"n": "Сберечь посевное зерно, житниц не открывать",
+"e": {
+"N": -14,
+"E": -6,
+"K": 8,
+"L": 8
+},
+"w": 1,
+"c": "Закрома целы, а город голодает. Голодные люди внимательнее слушают обещания «доброго царя» — влияние самозванца растёт."
+}
+]
+},
+{
+"round": 2,
+"act": 1,
+"scene": "Монастырские житницы",
+"q": "На каких условиях открыть церковные запасы?",
+"lead": "Монастыри готовы отдать зерно, но просят плату за подвоз. Иной путь — взять хлеб государевой рукой, как подать.",
+"art": "assets/projector/card2.svg",
+"fallback": "granary",
+"opts": [
+{
+"id": "2A",
+"n": "Оплатить подвоз из казны по договору",
+"e": {
+"K": -14,
+"N": 8,
+"E": 10
+},
+"w": 3,
+"c": "Обозы пошли по договору, церковь увидела в совете честного заказчика. Казна похудела, зато хлеб идёт без ропота."
+},
+{
+"id": "2B",
+"n": "Взять зерно государевой податью",
+"e": {
+"K": 10,
+"E": -14,
+"N": 5
+},
+"w": 1,
+"c": "Житницы наполнили казну даром. Духовенство сочло это грабежом: элита запомнила обиду, а обиды при дворе стоят дороже зерна."
+},
+{
+"id": "2C",
+"n": "Не трогать церковных запасов",
+"e": {
+"E": 8,
+"N": -8
+},
+"w": 2,
+"c": "Церковь благодарна за почтение, но город остался без хлеба. Довольство посадов тает, а вместе с ним — доверие к престолу."
+}
+]
+},
+{
+"round": 3,
+"act": 1,
+"scene": "Подати и обозы",
+"q": "Чем наполнить казну для хлебных обозов?",
+"lead": "Обозы с хлебом требуют денег вперёд. Посадские люди и так недоедают, купцы смотрят на пошлины.",
+"art": "assets/projector/card3.svg",
+"fallback": "purse",
+"opts": [
+{
+"id": "3A",
+"n": "Собрать подати с посадов вдвойне",
+"e": {
+"K": 18,
+"N": -14
+},
+"w": 2,
+"c": "Казна полна, обозы оплачены. Но двойная подать легла на голодные дворы: посад ропщет, и ропот этот дойдёт до торга."
+},
+{
+"id": "3B",
+"n": "Дать посадам отсрочку и занять у купцов",
+"e": {
+"N": 10,
+"K": -12,
+"E": 5
+},
+"w": 3,
+"c": "Посад вздохнул свободнее, купцы уважили просьбу. Долг съел часть казны — зато город не закипел."
+},
+{
+"id": "3C",
+"n": "Отдать сбор пошлин на откуп иноземным купцам",
+"e": {
+"K": 16,
+"E": -8,
+"D": 1
+},
+"w": 1,
+"c": "Деньги пришли сразу, но пошлины теперь собирает чужая рука. На проекторе — печать «внешняя зависимость»: этот шаг не отыграть."
+}
+]
+},
+{
+"round": 4,
+"act": 1,
+"scene": "Спекулянтская цена",
+"q": "Что сделать с ценой на хлеб?",
+"lead": "Хлеб у зажиточных людей есть, да цена взвинчена втрое. Торгу решает: указ, казна или воля рынка.",
+"art": "assets/projector/card4.svg",
+"fallback": "scales",
+"opts": [
+{
+"id": "4A",
+"n": "Назначить цену указом, карать укрывателей",
+"e": {
+"N": 10,
+"E": -10,
+"K": -6
+},
+"w": 3,
+"c": "Хлеб подешевел по указу, город выдохнул. Бояре-хлебодержатели сочли указ разором: элита затаила недовольство."
+},
+{
+"id": "4B",
+"n": "Выкупить зерно казной и продавать вдешевле",
+"e": {
+"N": 8,
+"K": -16,
+"E": 5
+},
+"w": 2,
+"c": "Казна приняла убыток на себя, торг ожил. Знать оценила, что совет не тронул их запасов, но денег осталось в обрез."
+},
+{
+"id": "4C",
+"n": "Оставить цену на волю торга",
+"e": {
+"N": -12,
+"K": 10,
+"E": 8,
+"L": 6
+},
+"w": 1,
+"c": "Казна пополнилась пошлинами с дорогой торговли, знать довольна. Дорогой хлеб — злой город: агитаторы самозванца работают за нас."
+}
+]
+},
+{
+"round": 5,
+"act": 1,
+"scene": "Жалованье стрельцам",
+"q": "Кому отдать последние деньги казны?",
+"lead": "Казна считает последние рубли. Войску не платили месяцами, стрельцы ропщут, а хлебные обозы тоже ждут оплаты.",
+"art": "assets/projector/card5.svg",
+"fallback": "coins",
+"opts": [
+{
+"id": "5A",
+"n": "Выплатить войску жалованье сполна",
+"e": {
+"W": 15,
+"K": -18
+},
+"w": 2,
+"c": "Стрельцы получили рубль в руку и вспомнили присягу. Казна опустела — следующий голод встречать почти нечем."
+},
+{
+"id": "5B",
+"n": "Половину войску, половину на хлеб",
+"e": {
+"W": 5,
+"N": 6,
+"K": -12
+},
+"w": 3,
+"c": "И войско, и город получили по половине правды. Никто не доволен до конца, но никто не пошёл на крайность."
+},
+{
+"id": "5C",
+"n": "Отложить жалованье до весны",
+"e": {
+"K": 6,
+"W": -14,
+"L": 6
+},
+"w": 1,
+"c": "Казна сберегла рубли, но неоплаченный стрелец слушает агитаторов самозванца. Экономия обернулась дырой в верности войска."
+}
+]
+},
+{
+"round": 6,
+"act": 2,
+"scene": "Обещание у ворот",
+"q": "Как ответить Лжедмитрию?",
+"lead": "Самозванец обещает городу хлеб, боярам — неприкосновенность запасов, стрельцам — двойное жалованье. Его сила — в наших пустых житницах.",
+"art": "assets/projector/card6.svg",
+"fallback": "gate",
+"opts": [
+{
+"id": "6A",
+"n": "Созвать открытый совет и ответить за решения",
+"e": {
+"N": 6,
+"E": 8,
+"L": -10
+},
+"w": 3,
+"c": "Государь ответил перед советом за хлеб и казну. Правда обезоружила агитаторов: у самозванца стало меньше сторонников."
+},
+{
+"id": "6B",
+"n": "Начать переговоры, выиграть время",
+"e": {
+"W": -6,
+"E": 5,
+"L": 15
+},
+"w": 2,
+"c": "Совет выиграл недели, самозванец — союзников при дворе. Войско видит нерешительность, а нерешительность пахнет изменой."
+},
+{
+"id": "6C",
+"n": "Отказать в признании и готовиться к войне",
+"e": {
+"W": 8,
+"E": -10,
+"K": -8,
+"L": 5
+},
+"w": 2,
+"c": "Войско поддержало твёрдый ответ, казна оплатила сборы. Часть бояр, чьи запасы обещаны самозванцем, втайне засомневалась."
+}
+]
+},
+{
+"round": 7,
+"act": 2,
+"scene": "Тайная грамота",
+"q": "Что сделать с тайной грамотой самозванца?",
+"lead": "Перехвачена грамота: Лжедмитрий обещал внешнему покровителю право утверждать наместников. Огласить — значит показать, чем торгуют за престол.",
+"art": "assets/projector/card7.svg",
+"fallback": "scroll",
+"opts": [
+{
+"id": "7A",
+"n": "Огласить грамоту на общем совете",
+"e": {
+"E": -8,
+"N": 6,
+"L": -14
+},
+"w": 3,
+"c": "Грамоту прочли вслух — страна увидела цену обещаний самозванца. Часть бояр недовольна публичным спором, но влияние его подорвано."
+},
+{
+"id": "7B",
+"n": "Позвать духовенство посредником",
+"e": {
+"E": 10,
+"W": -5,
+"L": -6
+},
+"w": 2,
+"c": "Церковь добилась переговоров и сохранила лицо двора. Войско ждёт определённости, а не молитв, влияние самозванца слегка тает."
+},
+{
+"id": "7C",
+"n": "Скрыть грамоту ради хлебных поставок",
+"e": {
+"K": 10,
+"E": -12,
+"L": 12
+},
+"w": 1,
+"c": "Купцы подвезли хлеба, житницы пополнены. Молчание о грамоте — тоже слово: когда о ней узнают, элита сочтёт это обманом, а самозванец — приглашением."
+}
+]
+},
+{
+"round": 8,
+"act": 2,
+"scene": "Измена воеводы",
+"q": "Как судить воеводу, ушедшего к самозванцу?",
+"lead": "Воевода увёл полк к Лжедмитрию, но его уговорили вернуться. Войско смотрит на приговор: от него зависит, чей приказ завтра исполнят.",
+"art": "assets/projector/card8.svg",
+"fallback": "banner",
+"opts": [
+{
+"id": "8A",
+"n": "Простить и вернуть в строй",
+"e": {
+"W": 10,
+"E": -6,
+"L": 5
+},
+"w": 2,
+"c": "Полк вернулся под знакомые знамёна, войско оценило милость. Бояре шепчут о слабости, а самозванец понял: измена здесь прощается."
+},
+{
+"id": "8B",
+"n": "Сместить и назначить своего человека из совета",
+"e": {
+"W": -5,
+"E": 8,
+"N": 5,
+"L": -5
+},
+"w": 3,
+"c": "Смена власти в полку: новый воевода из совета, верный престолу. Полк ропщет на назначенца, но элита видит твёрдую руку."
+},
+{
+"id": "8C",
+"n": "Казнить показательно перед полками",
+"e": {
+"W": 8,
+"E": -10,
+"N": -5
+},
+"w": 1,
+"c": "Войско увидело суровость и присягнуло заново. Бояре похолодели: сегодня воевода, завтра — любой из них; город жалеет казнённого."
+}
+]
+},
+{
+"round": 9,
+"act": 2,
+"scene": "Бунт на торгу",
+"q": "Как усмирить хлебный бунт?",
+"lead": "Толпа разгромила хлебные лавки — сказались поборы и дорогое зерно. Стрельцы ждут приказа, агитаторы шепчут о «добром царе».",
+"art": "assets/projector/card9.svg",
+"fallback": "riot",
+"opts": [
+{
+"id": "9A",
+"n": "Открыть резерв и раздать хлеб бунтующим",
+"e": {
+"N": 14,
+"K": -15,
+"E": 5,
+"L": -6
+},
+"w": 3,
+"c": "Хлеб погасил бунт лучше стрельбы: город вспомнил, кто его кормит. Житницы опустели, зато агитаторы самозванца остались без слушателей."
+},
+{
+"id": "9B",
+"n": "Подавить бунт стрельцами",
+"e": {
+"N": -15,
+"W": -6,
+"E": 6,
+"K": -5,
+"L": 8
+},
+"w": 1,
+"c": "Торг притих под саблями, знать одобрила порядок. Но стрелять в своих — ропот в полках, а озлобленный город уходит к самозванцу целыми толпами."
+},
+{
+"id": "9C",
+"n": "Обвинить спекулянтов и казнить пару купцов",
+"e": {
+"N": 6,
+"E": -12,
+"K": 6,
+"L": 5
+},
+"w": 2,
+"c": "Город получил виновных, казна — конфискованное добро. Знать увидела, что гнев толпы можно повернуть на любого: доверие элиты треснуло."
+}
+]
+},
+{
+"round": 10,
+"act": 2,
+"scene": "Боярская дума втайне",
+"q": "Что сделать с заговором бояр?",
+"lead": "Перехвачены письма: бояре сговорились сместить канцлера и договориться с самозванцем о своих вотчинах. Заговор — плод страха за запасы и обид на двор.",
+"art": "assets/projector/card10.svg",
+"fallback": "letters",
+"opts": [
+{
+"id": "10A",
+"n": "Огласить заговор на совете",
+"e": {
+"E": -14,
+"N": 6,
+"L": -8,
+"W": 5
+},
+"w": 2,
+"c": "Письма прочли вслух, заговорщики опозорены, город и войско увидели правду. Боярский круг замкнулся в обиде: элита отвернулась от двора."
+},
+{
+"id": "10B",
+"n": "Купить верность заводчиков казной",
+"e": {
+"E": 10,
+"K": -16,
+"L": 5
+},
+"w": 3,
+"c": "Заводчики получили земли и деньги, письма легли в огонь. Казна опустела, и самозванец знает: верность здесь продаётся — значит, перекупается."
+},
+{
+"id": "10C",
+"n": "Принять условия: сместить канцлера, делить власть с боярами",
+"e": {
+"E": 14,
+"W": -8,
+"N": -6,
+"L": 10
+},
+"w": 1,
+"c": "Смена власти состоялась: канцлер пал, бояре вошли в силу — совет предал своего. Войско и город видят слабость престола, самозванец — открытую дверь."
+}
+]
+},
+{
+"round": 11,
+"act": 3,
+"scene": "Смещение патриарха",
+"q": "Кому занять церковный престол?",
+"lead": "Патриарх требует вернуть церковные житницы и грозит анафемой за поборы. Страна смотрит: кто кого сместит — престол кафедру или кафедра престол.",
+"art": "assets/projector/card11.svg",
+"fallback": "cathedra",
+"opts": [
+{
+"id": "11A",
+"n": "Сместить патриарха и возвести своего архиерея",
+"e": {
+"E": -16,
+"W": 5,
+"N": -5,
+"L": 6
+},
+"w": 1,
+"c": "Смена власти на кафедре: свой архиерей при дворе. Часть духовенства и бояр не признала ставленника — раскол в элите играет на руку самозванцу."
+},
+{
+"id": "11B",
+"n": "Примириться через совет, вернуть церкви привилегии",
+"e": {
+"E": 14,
+"K": -10,
+"N": 5,
+"L": -6
+},
+"w": 3,
+"c": "Патриарх благословил престол, элита сомкнула ряды. Казна вернула церкви пошлины — хлеб и деньги опять подорожали для двора."
+},
+{
+"id": "11C",
+"n": "Оставить патриарха, но житницы взять в казну",
+"e": {
+"E": -8,
+"K": 12,
+"N": 5
+},
+"w": 2,
+"c": "Патриарх на месте, зерно — в государевых житницах, город получил хлеб. Церковь запомнила отъем: доверие элиты подточено."
+}
+]
+},
+{
+"round": 12,
+"act": 3,
+"scene": "Стрелецкий бунт",
+"q": "Как ответить на бунт стрельцов?",
+"lead": "Неоплаченные полки вышли из бараков: казна пуста — стрелец ропщет, ропот стал бунтом. Агитаторы самозванца уже в полках.",
+"art": "assets/projector/card12.svg",
+"fallback": "strelets",
+"opts": [
+{
+"id": "12A",
+"n": "Выплатить долг жалованья, пусть и в займы",
+"e": {
+"W": 15,
+"K": -18,
+"L": -6
+},
+"w": 3,
+"c": "Рубль в руке погасил бунт: полки вернулись в бараки, агитаторы остались без слушателей. Казна в долгах — расплата придёт хлебом."
+},
+{
+"id": "12B",
+"n": "Подавить бунт верными полками",
+"e": {
+"W": -12,
+"N": -10,
+"E": 6,
+"K": -6,
+"L": 8
+},
+"w": 1,
+"c": "Бунт раздавлен, знать одобрила твёрдость. Но стрелец стрелял в стрельца: войско надломлено, город в страхе, а уцелевшие бегут к самозванцу."
+},
+{
+"id": "12C",
+"n": "Обещать реформу и земли, жалованье — потом",
+"e": {
+"W": 5,
+"E": -5,
+"N": -5,
+"L": 8
+},
+"w": 2,
+"c": "Полки разошлись под обещания, казна не потратила ничего. Бояре против земельных раздач, а агитаторы шепчут: «царь обманет» — и им верят."
+}
+]
+},
+{
+"round": 13,
+"act": 3,
+"scene": "Обозы покровителя",
+"q": "На каких условиях принять внешнюю помощь?",
+"lead": "Внешний покровитель предлагает зерно и деньги; цена — право утверждать наместников. Чем голоднее страна, тем дороже его хлеб.",
+"art": "assets/projector/card13.svg",
+"fallback": "purse",
+"opts": [
+{
+"id": "13A",
+"n": "Принять поручительство и обозы покровителя",
+"e": {
+"K": 20,
+"N": 8,
+"W": 6,
+"E": -10,
+"D": 1
+},
+"w": 2,
+"c": "Обозы пошли под чужими печатями, житницы полны, войско сыто. Наместники теперь зависят от покровителя: печать «внешняя зависимость» не снять."
+},
+{
+"id": "13B",
+"n": "Купить малую партию без уступок",
+"e": {
+"K": -14,
+"N": 6
+},
+"w": 3,
+"c": "Разовая сделка без обязательств: хлеб есть, права остались у страны. Запаса ненадолго, казна заметно легче."
+},
+{
+"id": "13C",
+"n": "Отказать и опереться на свои запасы",
+"e": {
+"N": -8,
+"E": 8,
+"W": 5
+},
+"w": 1,
+"c": "Страна увидела гордый отказ, знать и войско зауважали двор. Город затянул пояса: голод — цена самостоятельности."
+}
+]
+},
+{
+"round": 14,
+"act": 3,
+"scene": "Ополчение",
+"q": "Кого собрать под государево знамя?",
+"lead": "Развязка близка: нужны полки, которые доведут войну до конца. Ополчение стоит денег, наёмники — денег и доверия.",
+"art": "assets/projector/card14.svg",
+"fallback": "banner",
+"opts": [
+{
+"id": "14A",
+"n": "Собрать земское ополчение с городов",
+"e": {
+"N": 8,
+"W": 10,
+"K": -14,
+"L": -8
+},
+"w": 3,
+"c": "Города дали ратных людей и поверили престолу. Казна оплатила сборы, а общее дело вырвало слушателей у самозванца."
+},
+{
+"id": "14B",
+"n": "Нанять иноземных наёмников",
+"e": {
+"W": 12,
+"K": -18,
+"E": -6,
+"L": 5
+},
+"w": 2,
+"c": "Наёмные полки сильны и дороги, казна надорвана. Знать ворчит на чужих, а наёмник служит рублю — кончатся деньги, кончится верность."
+},
+{
+"id": "14C",
+"n": "Опереться на уцелевшие полки",
+"e": {
+"W": -6,
+"K": 6,
+"E": 5,
+"N": -6,
+"L": 5
+},
+"w": 1,
+"c": "Казна сэкономила на сборах, знать одобрила бережливость. Но полки поредели, города не призваны к делу — самозванец вербует неучтённых."
+}
+]
+},
+{
+"round": 15,
+"act": 3,
+"scene": "Земский совет",
+"q": "Кто утвердит власть в стране?",
+"lead": "Смута отступает или побеждает — решает, кто скажет последнее слово: земля, чужой покровитель или государев указ.",
+"art": "assets/projector/card15.svg",
+"fallback": "crown",
+"opts": [
+{
+"id": "15A",
+"n": "Соборное соглашение всех сословий, совет выборных",
+"e": {
+"N": 10,
+"E": 10,
+"W": 5,
+"K": -8,
+"L": -12
+},
+"w": 3,
+"c": "Города, знать и войско подписали соглашение, власть утверждена землёй. Общее дело похоронило обещания самозванца — влияние его рассыпалось."
+},
+{
+"id": "15B",
+"n": "Принять внешнее поручительство престола",
+"e": {
+"K": 12,
+"W": 8,
+"E": -12,
+"N": -6,
+"D": 1
+},
+"w": 2,
+"c": "Чужая казна и чужие полки удержали престол. Знать и город видят, кто теперь хозяин: печать «внешняя зависимость» легла на всю страну."
+},
+{
+"id": "15C",
+"n": "Править указами, без совета",
+"e": {
+"W": 8,
+"E": -14,
+"N": -10,
+"K": 5,
+"L": 8
+},
+"w": 1,
+"c": "Государь остался один против всех: войско при нём, казна не делится. Знать и город отвернулись — пустое место рядом с престолом займёт самозванец."
+}
+]
+}
 ];
-/* ход двора при нуле голосов: 1C,2B,3C,4C,5C */
-const COURT_MOVE = [2,1,2,2,2];
-const INTRO_TEXT = 'На торгу хлеба нет. Монастыри ещё держат житницы, бояре берегут зерно, а по дорогам идут слухи о новом государе. Вы — совет при престоле. Ваши решения определят, кто накормит города, кому поверит войско и на чьих условиях страна переживёт Смуту.';
+/* ход двора при нуле голосов: 1C 2B 3A 4C 5C 6B 7C 8C 9B 10B 11C 12B 13B 14C 15C */
+const COURT_MOVE = [2, 1, 0, 2, 2, 1, 2, 2, 1, 1, 2, 1, 1, 2, 2];
+const INTRO_TEXT = "На торгу хлеба нет, казна считает последние рубли, а по дорогам идут слухи о «добром царе» — самозванце. Вы — совет при престоле: пятнадцать решений отделяют страну от выхода из Смуты или от новой беды. Помните: пустая казна не платит войску, голодный город слушает агитаторов, а проданные пошлины возвращаются чужими печатями. Экономика и власть здесь — одна цепь, и каждое ваше «да» звенит по всей ней.";
 
 const BOT_NAMES = ['Иван','Марфа','Гришка','Аксинья','Пётр','Дарья','Ерофей','Устинья','Савва','Прасковья','Кузьма','Аграфена'];
 
@@ -674,8 +1337,9 @@ const G = {
   net:false, demo:false, phase:'lobby', round:0,
   card:null, opts:[], stats:{...START_STATS},
   votes:{}, players:[], bots:[], deadline:0, results:null, tie:false,
-  history:[], consequence:null, final:null, ip:'', port:8000,
-  big:localStorage.getItem('smuta_big') === '1',
+  history:[], consequence:null, final:null, ip:'', port:8000, titleSeen:true,
+  fscale:(()=>{ const v = parseFloat(localStorage.getItem('smuta_fscale'));
+                return (v >= 0.85 && v <= 1.6) ? v : 1; })(),
   hold:localStorage.getItem('smuta_hold') === '1',
   pushFails:0, pollFails:0, lastPush:null, consShownAt:0
 };
@@ -709,7 +1373,8 @@ function buildPayload(){
     card: c ? {ch:c.scene, t:c.q, title:c.scene, text:c.lead} : null,
     options: G.opts.map(o => ({id:o.id, n:o.n})),
     stats: G.stats, deadline: G.deadline, results: G.results,
-    story: c ? {id:'bread-debt', round:G.round, scene:c.scene, question:c.q, lead:c.lead,
+    story: c ? {id:'story-15', round:G.round, act:c.act, scene:c.scene, title:c.scene,
+                question:c.q, lead:c.lead, total:TOTAL_ROUNDS,
                 options:c.opts.map(o => ({id:o.id, n:o.n, effects:o.e}))} : null,
     consequence: G.consequence,
     final: G.final
@@ -718,14 +1383,22 @@ function buildPayload(){
 
 /* P-02: не выдавать неподтверждённое за успешное, повторять отправку */
 let pushRetryH = null;
+let resetPending = false;   // m-2: сброс партии ждёт подтверждения перед отправкой состояния
+let pushBusy = false;
 async function pushHost(){
   if(!G.net) return;
   G.lastPush = buildPayload();
   await tryPush();
 }
 async function tryPush(){
-  if(!G.net || !G.lastPush) return;
+  if(!G.net || !G.lastPush || pushBusy) return;
+  pushBusy = true;
   try{
+    /* m-2: reset отправляется строго ДО состояния и повторяется до подтверждения */
+    if(resetPending){
+      await api('/api/host', {reset:true});
+      resetPending = false;
+    }
     await api('/api/host', G.lastPush);
     G.pushFails = 0;
     clearTimeout(pushRetryH); pushRetryH = null;
@@ -735,6 +1408,8 @@ async function tryPush(){
     netWarn(true);
     clearTimeout(pushRetryH);
     pushRetryH = setTimeout(tryPush, 2000);
+  }finally{
+    pushBusy = false;
   }
 }
 
@@ -745,10 +1420,15 @@ async function poll(){
     G.pollFails = 0;
     if(G.pushFails === 0) netWarn(false);
     G.players = st.players || [];
-    if(G.phase === 'voting' && st.phase === 'voting' && st.round === G.round){
-      const v = st.votes || {};
-      for(const pid in v){ if(!(pid in G.votes)) G.votes[pid] = v[pid]; }
+    if(!G.demo && G.phase === 'voting' && st.phase === 'voting' && st.round === G.round){
+      /* M-1: сервер — источник истины; ушедший игрок (leave/kick) забирает голос */
+      G.votes = {...(st.votes || {})};
       renderVotes();
+    }
+    /* m-5: сервер потерял состояние (рестарт) — повторяем текущее до подтверждения */
+    if(G.lastPush && st.phase !== G.phase){
+      G.pushFails = Math.max(G.pushFails, 1);
+      tryPush();
     }
     renderPlayers();
     renderBar();
@@ -765,6 +1445,8 @@ function setPhase(p){
   G.phase = p;
   const b = $('bEnd');
   b.classList.remove('arm');
+  /* n-3: на титуле сбрасывать нечего — кнопка скрыта */
+  b.style.display = G.titleSeen ? 'none' : '';
   b.textContent = (p === 'lobby') ? 'Сброс участников' : 'Завершить';
   b.title = (p === 'lobby') ? 'Очистить только список участников' : 'Завершить игру досрочно (Esc)';
 }
@@ -839,8 +1521,10 @@ function renderStats(bumpKeys, deltas){
   $('depStamp').classList.toggle('on', G.stats.depend === 1);
 }
 
+/* m-3: в демо знаменатель всегда боты — живые не подмешиваются */
+function participantTotal(){ return G.demo ? G.bots.length : G.players.length; }
 function renderPlayers(){
-  const nP = G.players.length || G.bots.length;
+  const nP = participantTotal();
   $('pcount').textContent = nP;
   $('pword').textContent = plural(nP,'участник','участника','участников');
   if(G.phase === 'lobby'){
@@ -868,7 +1552,7 @@ function renderPlayers(){
 }
 
 function renderDots(){
-  const total = G.players.length || G.bots.length;
+  const total = participantTotal();
   const voted = Object.keys(G.votes).length;
   const n = Math.min(total, 24);
   const on = Math.round(voted/Math.max(1,total)*n);
@@ -891,7 +1575,7 @@ function voteCounts(){
 
 /* U-04: живой процент ОТ ВСЕХ участников раунда (включая ботов) */
 function renderVotes(){
-  const total = G.players.length || G.bots.length;
+  const total = participantTotal();
   const counts = voteCounts();
   [...$('opts').children].forEach((el,i)=>{
     const n = counts[i] || 0;
@@ -905,7 +1589,7 @@ function renderVotes(){
 }
 
 function renderBar(){
-  const total = G.players.length || G.bots.length;
+  const total = participantTotal();
   const voted = Object.keys(G.votes).length;
   $('voteN').textContent = `${voted} / ${total}`;
   if(G.phase === 'voting') $('barHint').textContent = (voted >= total && total > 0 ? 'все проголосовали' : 'идёт голосование') + ' · раунд ' + G.round;
@@ -925,8 +1609,10 @@ function renderCard(card){
   $('cName').textContent = card.scene;
   $('cText').textContent = card.lead;
   $('qTitle').textContent = card.q;
-  $('cSceneNo').textContent = 'Сцена ' + card.round + ' / 5';
-  $('hudSub').textContent = 'Хлеб в долг · сцена ' + card.round;
+  const act = ACTS[card.act-1], inAct = ((card.round-1) % 5) + 1;
+  $('qAct').textContent = 'Акт ' + act + ' · Сцена ' + inAct + '/5';
+  $('cSceneNo').textContent = 'Сцена ' + card.round + '/' + TOTAL_ROUNDS + ' · Акт ' + act;
+  $('hudSub').textContent = 'Акт ' + act + ' · сцена ' + card.round + '/' + TOTAL_ROUNDS;
   $('opts').innerHTML = card.opts.map((o,i)=>`
     <div class="opt" data-i="${i}">
       <div class="fill"></div>
@@ -963,14 +1649,14 @@ function startTimer(){
 }
 
 function allVoted(){
-  const total = G.players.length || G.bots.length;
+  const total = participantTotal();
   return total > 0 && Object.keys(G.votes).length >= total;
 }
 
 /* ═══════════════ ХОД ═══════════════ */
 function nextCard(){
   G.round++;
-  if(G.round > 5){ finale(); return; }
+  if(G.round > TOTAL_ROUNDS){ finale(); return; }
   const card = STORY[G.round-1];
   G.votes = {};
   G.results = null;
@@ -997,8 +1683,7 @@ function nextCard(){
 }
 
 function scheduleBots(){
-  const total = G.players.length;
-  if(total > 0) return;               // есть живые — боты не нужны
+  if(!G.demo) return;   // боты голосуют только в демо; знаменатель зафиксирован на ботах
   const sid = G.sid, round = G.round;
   const pool = G.bots;
   const weights = G.opts.map(o => o.w || 1);
@@ -1027,7 +1712,7 @@ function closeVoting(){
   const noVote = total === 0;
   const max = Math.max(...counts);
   let winners = counts.map((c,i)=>c===max?i:-1).filter(i=>i>=0);
-  if(noVote){ winners = [COURT_MOVE[G.round-1]]; }   // ход двора: 1C,2B,3C,4C,5C
+  if(noVote){ winners = [COURT_MOVE[G.round-1]]; }   // ход двора из таблицы story-decisions-15.md
   const tie = !noVote && winners.length > 1;
   G.results = {counts, total, win: winners[0], tie, winners, no_vote: noVote};
   G.tie = tie;
@@ -1158,29 +1843,25 @@ function flipCoin(){
 }
 
 /* ═══════════════ ПОСЛЕДСТВИЯ (U-09) ═══════════════ */
-/* применяет эффекты, возвращает ФАКТИЧЕСКИЕ дельты (после клампа 0..100) */
+/* применяет эффекты ровно один раз, возвращает ФАКТИЧЕСКИЕ дельты (кламп 0..100).
+   Нулевая казна не блокирует траты: издержки при упоре в ноль — трата остатка,
+   отдельного долга в сценарии на 15 раундов нет. */
 function applyChoice(opt, round){
   const before = {...G.stats};
   const deltas = {};
-  let debt = false;
   for(const k in opt.e){
     if(k === 'D'){
       if(G.stats.depend !== 1){ G.stats.depend = 1; deltas.D = 1; }
       continue;
     }
     const full = KEYMAP[k];
-    let d = opt.e[k];
-    /* правило 3B: казна < 16 перед покупкой — долг местным купцам, казна → 0 */
-    if(round === 3 && opt.id === '3B' && k === 'K' && before.treasury < 16){
-      debt = true;
-      d = -before.treasury;
-    }
+    const d = opt.e[k];
     const nv = Math.max(0, Math.min(100, before[full] + d));
     G.stats[full] = nv;
     const actual = nv - before[full];
     if(actual !== 0) deltas[k] = actual;
   }
-  return {deltas, debt};
+  return {deltas};
 }
 
 let consH = null;
@@ -1189,13 +1870,13 @@ function showConsequence(win){
   const sid = G.sid;
   const card = STORY[G.round-1];
   const opt = card.opts[win];
-  const {deltas, debt} = applyChoice(opt, G.round);
+  const {deltas} = applyChoice(opt, G.round);
   const noVote = !!(G.results && G.results.no_vote);
-  G.consequence = {round:G.round, option_id:opt.id, n:opt.n, text:opt.c, deltas, debt, no_vote:noVote};
+  G.consequence = {round:G.round, option_id:opt.id, n:opt.n, text:opt.c, deltas, no_vote:noVote};
   G.history.push({round:G.round, id:opt.id, n:opt.n, e:opt.e, c:opt.c, no_vote:noVote});
   setPhase('consequence');
 
-  $('conRound').textContent = 'Раунд ' + G.round + ' · принято';
+  $('conRound').textContent = 'Раунд ' + G.round + '/' + TOTAL_ROUNDS + ' · принято';
   $('conScene').textContent = card.scene;
   $('conNoVote').style.display = noVote ? '' : 'none';
   $('conTitle').querySelector('b').textContent = 'АБВ'[win] || (win+1);
@@ -1210,14 +1891,6 @@ function showConsequence(win){
   }
   if(!chips.length) chips.push('<span class="conchip">Показатели не изменились — пределы шкалы</span>');
   $('conChips').innerHTML = chips.join('');
-
-  const debtEl = $('conDebt');
-  if(debt){
-    debtEl.style.display = '';
-    debtEl.textContent = 'Казна была ниже цены сделки: покупка прошла в долг местным купцам, казна обнулена. Долг не даёт иностранному покровителю прав и не блокирует следующий раунд.';
-  } else {
-    debtEl.style.display = 'none';
-  }
 
   $('conov').classList.add('on');
   renderStats(METERS.filter(m => deltas[LETTER[m.key]]).map(m=>m.key), deltas);
@@ -1245,30 +1918,30 @@ function advanceCons(){
   clearInterval(consH);
   $('conov').classList.remove('on');
   G.consequence = null;
-  if(G.round >= 5) finale();
+  if(G.round >= TOTAL_ROUNDS) finale();
   else nextCard();
 }
 
 /* ═══════════════ ФИНАЛ ═══════════════ */
 function endingKind(s){
-  if(s.pretender >= 45 && (s.boyars < 45 || s.army < 45)) return 'coup';
+  if(s.pretender >= 45 && (s.elite < 45 || s.army < 45)) return 'coup';
   if(s.depend === 1) return 'debt';
-  if(s.church < 45) return 'bells';
+  if(s.elite < 45) return 'bells';
   return 'freedom';
 }
 
-/* эпилог: 2–3 решения из истории, релевантные финалу */
+/* эпилог: 2–3 решения из истории, непосредственно приведшие к исходу */
 function pickEpilogue(kind){
   const h = G.history;
   let scored;
   if(kind === 'coup'){
-    scored = h.map(x => ({x, s:(x.e.L||0)*2 + Math.max(0,-(x.e.B||0)) + Math.max(0,-(x.e.W||0))}));
+    scored = h.map(x => ({x, s:(x.e.L||0)*2 + Math.max(0,-(x.e.E||0)) + Math.max(0,-(x.e.W||0))}));
   } else if(kind === 'debt'){
-    scored = h.map(x => ({x, s:(x.e.D?100:0) + Math.max(0,-(x.e.K||0)) + Math.max(0,-(x.e.C||0))}));
+    scored = h.map(x => ({x, s:(x.e.D?100:0) + Math.max(0,-(x.e.K||0)) + Math.max(0,-(x.e.E||0))}));
   } else if(kind === 'bells'){
-    scored = h.map(x => ({x, s:Math.max(0,-(x.e.C||0))*2 + Math.max(0,-(x.e.N||0))}));
+    scored = h.map(x => ({x, s:Math.max(0,-(x.e.E||0))*2 + Math.max(0,-(x.e.N||0))}));
   } else {
-    scored = h.map(x => ({x, s:(x.id==='5A'?60:0) + Math.max(0,(x.e.C||0)) + Math.max(0,(x.e.N||0)) + Math.max(0,-(x.e.L||0))}));
+    scored = h.map(x => ({x, s:(x.id==='15A'?60:0) + Math.max(0,(x.e.E||0)) + Math.max(0,(x.e.N||0)) + Math.max(0,-(x.e.L||0))}));
   }
   scored.sort((a,b)=> b.s - a.s || a.x.round - b.x.round);
   const picks = scored.filter(p=>p.s>0).slice(0,3).map(p=>p.x);
@@ -1301,23 +1974,23 @@ function finale(interrupted){
     epilogue = pickEpilogue(kind);
     if(kind === 'coup'){
       title = 'Дворцовый переворот';
-      cause = `Лжедмитрий ${s.pretender} · бояре ${s.boyars} · войско ${s.army}`;
-      text = 'Предав прежних союзников тайным обещанием, Лжедмитрий удержал достаточно влияния, чтобы его сторонники сменили власть.';
+      cause = `Влияние самозванца ${s.pretender} · знать ${s.elite} · войско ${s.army}`;
+      text = 'Уступки самозванцу и скрытые грамоты взрастили его влияние, а раскол элиты или надлом войска открыли ему двери: сторонники Лжедмитрия сменили власть.';
       if(s.depend === 1) epilogue.push('Договор с внешним покровителем уже был заключён — новая власть досталась вместе с чужими условиями.');
     } else if(kind === 'debt'){
       title = 'Хлеб в долг';
       cause = 'Внешняя зависимость установлена';
-      text = 'Чужие обозы дали передышку, но голод и разруха оставили страну слабой; пошлины или назначение наместников теперь зависят от внешнего покровителя.';
-      if(s.food >= 60) text += ' Хлеб в столице есть, но разорённые уезды ещё не оправились.';
+      text = 'Чужие обозы и печати дали передышку, но пошлины или наместники теперь зависят от внешнего покровителя.';
+      if(s.treasury >= 60) text += ' Хлеб есть в столице, но разорённые уезды ещё не оправились, а самостоятельность страны продана в рассрочку.';
     } else if(kind === 'bells'){
       title = 'Колокола молчат';
-      cause = `Церковь ${s.church} — ниже порога признания`;
-      text = 'Духовенство отказывается поддерживать государя. Он остаётся на престоле, но не может объединить города и сословия.';
+      cause = `Знать ${s.elite} — ниже порога признания`;
+      text = 'Бояре и духовенство не признают государя: он остаётся на престоле, но не может объединить города и сословия. Указы пишутся, а исполнять их некому.';
     } else {
       title = 'Выход из Смуты';
       cause = 'Самостоятельность сохранена';
-      text = 'Россия сохраняет самостоятельность и получает возможность укреплять её.';
-      if(s.food < 45 || s.treasury < 45) text += ' Хлеба и денег мало: впереди трудное восстановление, а не мгновенное благополучие.';
+      text = 'Страна сохраняет самостоятельность и получает возможность укреплять её.';
+      if(s.people < 45 || s.treasury < 45) text += ' Но пустые житницы и озлобленный город не лечатся одним соборным словом: впереди трудное восстановление.';
     }
   }
 
@@ -1325,7 +1998,7 @@ function finale(interrupted){
     `Раунд ${x.round} — ${x.n}${x.no_vote ? ' (ход двора)' : ''}`);
   G.final = {kind, title, cause, text, epilogue, chronicle, stats:{...s}};
 
-  $('fKick').textContent = interrupted ? 'Летопись оборвана' : 'Итог правления · пять решений';
+  $('fKick').textContent = interrupted ? 'Летопись оборвана' : 'Итог правления · пятнадцать решений';
   $('fTitle').textContent = title;
   $('fCause').textContent = cause;
   $('fText').textContent = text;
@@ -1367,6 +2040,7 @@ async function resetParticipants(){
 }
 
 function askEnd(){
+  if(G.titleSeen) return;                       // титул: нечего завершать
   if(G.phase === 'lobby'){ resetParticipants(); return; }
   if(G.phase === 'finale'){ enterLobby(); return; }
   const b = $('bEnd');
@@ -1399,9 +2073,12 @@ function showIntro(){
   resetGame();
   setPhase('intro');
   G.card = null; G.opts = [];
+  $('introP').textContent = INTRO_TEXT;
   show('s-intro');
   resetTimerFace();
-  if(G.net) api('/api/host', {reset:true}).catch(()=>{});
+  /* m-2: сброс партии идёт через ту же retry-очередь, что и pushHost —
+     reset подтверждается до отправки вступления, старые голоса не воскреснут */
+  if(G.net) resetPending = true;
   pushHost();
 }
 
@@ -1423,6 +2100,12 @@ function startGame(){
 async function enterLobby(){
   G.sid++;
   clearInterval(tickH); clearTimeout(G._adv); clearInterval(consH);
+  /* n-4: HUD не должен показывать прошлую партию */
+  G.stats = {...START_STATS};
+  G.round = 0; G.votes = {}; G.results = null; G.history = [];
+  G.demo = false; G.bots = [];
+  renderStats();
+  $('hudSub').textContent = 'Пятнадцать решений';
   $('conov').classList.remove('on');
   $('coinov').classList.remove('on');
   resetTimerFace();
@@ -1448,27 +2131,35 @@ async function enterLobby(){
 }
 
 /* ═══════════════ ПЕРЕКЛЮЧАТЕЛИ ═══════════════ */
-function applyBig(){
-  document.body.classList.toggle('big', G.big);
-  $('bBig').classList.toggle('on', G.big);
-  localStorage.setItem('smuta_big', G.big ? '1' : '0');
+/* P-03: плавный множитель размеров через CSS-переменную --fscale (0.85..1.6) */
+function applyFscale(){
+  const v = Math.round(G.fscale*100)/100;
+  G.fscale = Math.min(1.6, Math.max(0.85, v));
+  $('stage').style.setProperty('--fscale', G.fscale);
+  $('fsRange').value = G.fscale;
+  localStorage.setItem('smuta_fscale', String(G.fscale));
 }
 function applyHold(){
   $('bHold').classList.toggle('on', G.hold);
   localStorage.setItem('smuta_hold', G.hold ? '1' : '0');
 }
-function toggleBig(){ G.big = !G.big; applyBig(); toast(G.big ? 'Крупный текст включён' : 'Крупный текст выключен'); }
+/* T/Е: переключение дефолт ↔ крупный */
+function toggleBig(){
+  G.fscale = (G.fscale > 1.05) ? 1.0 : 1.5;
+  applyFscale();
+  toast(G.fscale > 1 ? 'Крупный текст (×' + G.fscale + ')' : 'Размер текста: обычный');
+}
 function toggleHold(){ G.hold = !G.hold; applyHold(); toast(G.hold ? 'Итоги держатся до команды' : 'Итоги идут автоматически (10 с)'); }
 
 /* ═══════════════ СОБЫТИЯ ═══════════════ */
-$('bStart').onclick = () => { enterLobby(); };
+$('bStart').onclick = () => { G.titleSeen = false; enterLobby(); };
 $('bPlay').onclick = () => { startGame(); };
 $('bDemo').onclick = () => { startDemo(); };
 $('bAgain').onclick = () => { enterLobby(); };
 $('bEnd').onclick = askEnd;
 $('bIntro').onclick = () => { if(G.phase === 'intro') nextCard(); };
 $('bCon').onclick = () => { advanceCons(); };
-$('bBig').onclick = toggleBig;
+$('fsRange').oninput = e => { G.fscale = parseFloat(e.target.value); applyFscale(); };
 $('bHold').onclick = toggleHold;
 
 document.addEventListener('keydown', e=>{
@@ -1497,10 +2188,9 @@ addEventListener('resize', fit);
   buildStats();
   buildRim();
   renderStats();
-  applyBig();
+  applyFscale();
   applyHold();
-  setPhase('lobby');
-  $('bEnd').textContent = 'Завершить';   // на титуле кнопка не про сброс
+  setPhase('lobby');                     // титул: кнопка завершения скрыта (n-3)
   await netInit();
   if(G.net){
     G.players = (await api('/api/state').catch(()=>({players:[]}))).players || [];

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#3b2a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- венец над собором -->
+  <path d="M82 40 L82 26 L91 34 L100 20 L109 34 L118 26 L118 40 Z"/>
+  <path d="M82 46 H118"/>
+  <!-- стол соглашения -->
+  <path d="M40 128 H160"/>
+  <path d="M48 128 V156 M152 128 V156"/>
+  <!-- грамота соглашения на столе -->
+  <path d="M84 112 H116 V128 H84 Z"/>
+  <path d="M90 118 H110 M90 123 H104"/>
+  <!-- город (посад) слева -->
+  <circle cx="52" cy="92" r="9"/>
+  <path d="M42 102 L52 96 L62 102 L64 128 H40 Z"/>
+  <!-- знать (боярин) в центре -->
+  <circle cx="100" cy="80" r="9"/>
+  <path d="M90 72 Q100 60 110 72"/>
+  <path d="M90 90 L100 84 L110 90 L112 112 H88 Z"/>
+  <!-- войско справа -->
+  <circle cx="148" cy="92" r="9"/>
+  <path d="M138 84 L148 74 L158 84"/>
+  <path d="M138 102 L148 96 L158 102 L160 128 H136 Z"/>
+  <path d="M166 128 V84"/>
+  <path d="M166 84 L162 76 L166 80 L170 76 Z"/>
+  <!-- ножки стола и земля -->
+  <path d="M32 168 H168" stroke-dasharray="7 9"/>
+</svg>

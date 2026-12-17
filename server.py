@@ -185,7 +185,8 @@ class Handler(SimpleHTTPRequestHandler):
                 base, i = name, 2
                 names = {v["name"] for v in DB["players"].values()}
                 while name in names:
-                    name = f"{base} {i}"
+                    suffix = f" {i}"
+                    name = base[:18 - len(suffix)] + suffix
                     i += 1
                 DB["players"][pid] = {"name": name, "t": time.time()}
                 DB["rev"] += 1
@@ -200,7 +201,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json({"ok": False, "err": "нет игрока"}, 403)
                 if rnd != str(DB["round"]) or DB["phase"] != "voting":
                     return self._json({"ok": False, "err": "голосование закрыто"}, 409)
-                if not isinstance(choice, int) or not (0 <= choice < len(DB["options"])):
+                if type(choice) is not int or not (0 <= choice < len(DB["options"])):
                     return self._json({"ok": False, "err": "неверный вариант"}, 400)
                 if pid in DB["votes"].get(rnd, {}):
                     return self._json({"ok": False, "err": "голос уже принят"}, 409)
@@ -237,6 +238,9 @@ class Handler(SimpleHTTPRequestHandler):
                 DB["results"] = None
                 DB["votes"] = {}
                 DB["players"] = {}
+                DB["story"] = None
+                DB["consequence"] = None
+                DB["final"] = None
                 DB["rev"] += 1
             return self._json({"ok": True})
 

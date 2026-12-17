@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0907">
 <title>СМУТА · голосование</title>
 <style>
@@ -19,6 +19,15 @@
   h1{font-size:20px;margin:0;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
   .who{font-size:14px;color:#a8946f;line-height:1.4}
   .quote{font-size:16px;line-height:1.45;color:#d8c9a8;flex:0 0 auto}
+  .roundline{display:flex;align-items:center;gap:10px;flex:0 0 auto;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:#8a7a60}
+  .rdots{display:flex;gap:3px;flex:0 0 auto}
+  .rdots i{width:5px;height:5px;border-radius:50%;background:#5f5342;display:block}
+  .rdots i.on{background:#c89b4a}
+  .rdots i.now{background:#e9dcc0}
+  .qtext{font-size:19px;font-weight:700;line-height:1.3;color:#e9dcc0;flex:0 0 auto}
+  #vText{font-size:13.5px;line-height:1.4;color:#a8946f;flex:0 0 auto;
+    max-height:5.6em;overflow-y:auto}
   .opts{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center;
     min-height:0;overflow-y:auto}
   .opt{display:flex;gap:12px;align-items:center;padding:12px 12px;border:1px solid rgba(233,220,192,.28);
@@ -113,7 +122,9 @@
 
 <!-- ГОЛОСОВАНИЕ -->
 <div id="v-vote" style="display:none;flex:1;flex-direction:column;gap:10px;min-height:0">
+  <div class="roundline"><span id="vRound">Раунд 1 / 15</span><span class="rdots" id="vDots"></span></div>
   <div class="who" id="vWho"></div>
+  <div class="qtext" id="vQ"></div>
   <div class="quote" id="vText"></div>
   <div class="opts" id="vOpts"></div>
   <div class="hint" id="vTurn"></div>
@@ -160,16 +171,21 @@ let myVote = null;          // зеркало st.my_vote — источник и
 let voteKey = '';           // ключ отрисованных вариантов (раунд + состав)
 let joining = false;
 
-const STAT_NAMES = {N:'Народ', B:'Бояре', C:'Церковь', W:'Войско', F:'Хлеб', K:'Казна', L:'Лжедмитрий'};
-const STAT_ORDER = ['F','K','N','B','C','W','L','D'];
-const INTRO_FALLBACK = 'На торгу хлеба нет. Монастыри ещё держат житницы, бояре берегут зерно, а по дорогам идут слухи о новом государе. Вы — совет при престоле. Ваши решения определят, кто накормит города, кому поверит войско и на чьих условиях страна переживёт Смуту.';
+// Сценарий «15 решений»: 4 ключевых параметра N,E,W,K + скрытые L (Лжедмитрий) и D (флаг).
+const STAT_NAMES = {N:'Народ', E:'Знать', W:'Войско', K:'Казна', L:'Лжедмитрий', D:'Внешняя зависимость'};
+// legacy: ключи старого 5-раундового сценария (B,C,F) — только для обратной совместимости
+const LEGACY_STAT_NAMES = {B:'Бояре', C:'Церковь', F:'Хлеб'};
+const STAT_ORDER = ['N','E','W','K','L','D','F','B','C']; // новые ключи первыми, legacy в хвосте
+const TOTAL_ROUNDS = 15;    // сценарий «Смута: пятнадцать решений» (story-decisions-15.md)
+// Вступление дословно из artifacts/story-decisions-15.md ## Вступление; story.intro с сервера приоритетнее
+const INTRO_FALLBACK = 'На торгу хлеба нет, казна считает последние рубли, а по дорогам идут слухи о «добром царе» — самозванце. Вы — совет при престоле: пятнадцать решений отделяют страну от выхода из Смуты или от новой беды. Помните: пустая казна не платит войску, голодный город слушает агитаторов, а проданные пошлины возвращаются чужими печатями. Экономика и власть здесь — одна цепь, и каждое ваше «да» звенит по всей ней.';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g,
     c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// «Хлеб +18, казна −10»; D=1 → «внешняя зависимость»; нулевые пропускаем
+// «Народ +10, казна −12»; D=1 → «внешняя зависимость»; нулевые пропускаем
 function effectsText(eff, skipZero) {
   if (!eff) return '';
   const parts = [];
@@ -178,8 +194,9 @@ function effectsText(eff, skipZero) {
     const v = eff[k];
     if (k === 'D') { if (v) parts.push('внешняя зависимость'); return; }
     if (skipZero && !v) return;
-    const name = STAT_NAMES[k] || k;
-    const label = parts.length === 0 ? name : name.toLowerCase();
+    const name = STAT_NAMES[k] || LEGACY_STAT_NAMES[k] || k;
+    // «Лжедмитрий» — имя собственное, не склоняем в строчную даже в середине списка
+    const label = (parts.length === 0 || k === 'L') ? name : name.toLowerCase();
     parts.push(label + ' ' + (v > 0 ? '+' + v : '−' + Math.abs(v)));
   });
   return parts.join(', ');
@@ -255,17 +272,30 @@ function voteOptions(st) {
 function renderVote(st) {
   const s = st.story || {};
   const c = st.card || {};
-  $('vWho').textContent = s.title
-    ? 'Раунд ' + (s.round || st.round) + ' · ' + s.title
-    : (c.ch || '') + (c.year ? ' · ' + c.year : '');
-  $('vText').textContent = s.question || c.text || '';
+  const rnd = s.round || st.round || 1;
+  $('vRound').textContent = 'Раунд ' + rnd + ' / ' + TOTAL_ROUNDS;
+  $('vDots').innerHTML = Array.from({length: TOTAL_ROUNDS}, (_, i) =>
+    `<i class="${i < rnd - 1 ? 'on' : (i === rnd - 1 ? 'on now' : '')}"></i>`).join('');
+  $('vWho').textContent = s.title || s.scene || c.ch || c.title || '';
+  // вопрос — крупным блоком; подводка мельче. question может прийти как q (формат smuta.html)
+  let q = s.question || s.q || c.t || '';
+  let lead = s.lead || s.text || c.text || '';
+  if (!q && lead) {           // fallback: первая строка подводки — вопрос, остаток — подводка
+    const nl = lead.indexOf('\n');
+    q = nl === -1 ? lead : lead.slice(0, nl);
+    lead = nl === -1 ? '' : lead.slice(nl + 1).trim();
+  }
+  $('vQ').textContent = q;
+  $('vQ').style.display = q ? 'block' : 'none';
+  $('vText').textContent = lead;
+  $('vText').style.display = lead ? 'block' : 'none';
   const box = $('vOpts');
   box.innerHTML = '';
   voteOptions(st).forEach((o, i) => {
     const b = document.createElement('button');
     b.className = 'opt';
     const eff = effectsText(o.effects, false);
-    b.innerHTML = `<span class="k">${'АБВГ'[i] || i+1}</span>` +
+    b.innerHTML = `<span class="k">${'АБВГД'[i] || i+1}</span>` +
       `<span class="obody"><span class="on">${esc(o.n)}</span>` +
       (eff ? `<span class="oe">${esc(eff)}</span>` : '') +
       `</span><span class="opct">0%</span>`;
@@ -338,7 +368,7 @@ function renderRes(st) {
   if (!r) return;
   const opts = voteOptions(st);
   const total = (st.players || []).length;   // от всех участников раунда, как на проекторе
-  $('rWho').textContent = 'Как решил зал';
+  $('rWho').textContent = 'Раунд ' + (st.round || last.round || 1) + ' / ' + TOTAL_ROUNDS + ' · как решил зал';
   $('rBars').innerHTML = opts.map((o, i) => {
     const n = (r.counts && r.counts[i]) || 0;
     const pct = total ? Math.round(n / total * 100) : 0;
@@ -348,8 +378,14 @@ function renderRes(st) {
     </div>`;
   }).join('');
   $('rTurn').textContent = 'проценты от всех участников (' + total + ')';
-  $('rHint').textContent = myVote === null ? '' : (myVote === r.win ? 'твой голос победил' : 'зал решил иначе');
-  $('rHint').className = 'hint' + (myVote === null ? '' : ' ok');
+  const tiePending = r.tie || (Array.isArray(r.winners) && r.winners.length > 1);
+  if (tiePending) {
+    $('rHint').textContent = 'ничья — монета решает, смотри на экран';
+    $('rHint').className = 'hint';
+  } else {
+    $('rHint').textContent = myVote === null ? '' : (myVote === r.win ? 'твой голос победил' : 'зал решил иначе');
+    $('rHint').className = 'hint' + (myVote === null ? '' : ' ok');
+  }
 }
 
 function renderIntro(st) {
@@ -360,7 +396,7 @@ function renderIntro(st) {
 
 function renderCons(st) {
   const c = st.consequence || {};
-  $('cWho').textContent = 'Раунд ' + (c.round || st.round) + ' · последствия';
+  $('cWho').textContent = 'Раунд ' + (c.round || st.round) + ' / ' + TOTAL_ROUNDS + ' · последствия';
   $('cTitle').textContent = c.no_vote ? 'Совет не принял решение — ход двора' : (c.n || '');
   $('cText').textContent = c.text || '';
   const parts = [];
@@ -371,7 +407,7 @@ function renderCons(st) {
     if (!v) return;   // нулевые дельты не показываем
     const cls = v > 0 ? 'up' : 'down';
     const sign = v > 0 ? '+' + v : '−' + Math.abs(v);
-    parts.push(`<div class="delta"><span>${esc(STAT_NAMES[k] || k)}</span><b class="${cls}">${sign}</b></div>`);
+    parts.push(`<div class="delta"><span>${esc(STAT_NAMES[k] || LEGACY_STAT_NAMES[k] || k)}</span><b class="${cls}">${sign}</b></div>`);
   });
   $('cDeltas').innerHTML = parts.join('');
   const notes = [];
@@ -394,7 +430,7 @@ function renderEnd(st) {
 async function tick(force) {
   let st;
   try { st = await api('/api/state?pid=' + encodeURIComponent(PID)); }
-  catch (e) { $('me').textContent = 'нет связи'; return; }
+  catch (e) { $('me').textContent = (NAME ? NAME + ' · ' : '') + 'нет связи'; return; }
 
   if (PID) {
     const meP = (st.players || []).find(p => p.id === PID);
