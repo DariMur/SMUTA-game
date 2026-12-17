@@ -225,6 +225,9 @@
   .bar .l{display:flex;align-items:center;gap:14px}
   .bar .l b{color:#c89b4a;font-weight:500;font-variant-numeric:tabular-nums}
   .bar .r{color:#8a7a60;letter-spacing:.14em;font-size:13px;text-align:right}
+  /* досрочное завершение голосования: фиксированный размер (не зависит от --fscale),
+     не сжимается и не растягивается — вёрстка строки явки не ломается */
+  .bar .endbtn{flex:0 0 auto}
   .dots{display:flex;gap:6px}
   .dots i{width:9px;height:9px;border-radius:50%;background:rgba(233,220,192,.18);display:block;transition:all .3s}
   .dots i.on{background:#8fb37a;box-shadow:0 0 10px rgba(143,179,122,.6)}
@@ -512,6 +515,7 @@
         <div class="opts" id="opts"></div>
         <div class="bar">
           <div class="l"><span>Явка</span><b id="voteN">0 / 0</b><div class="dots" id="dots"></div></div>
+          <button class="endbtn" id="bEndVote" style="display:none" title="Завершить голосование досрочно, не дожидаясь таймера (V)">Завершить голосование</button>
           <div class="r"><span id="barHint">ждите голосов</span><br>проценты — от всех участников</div>
         </div>
       </div>
@@ -1222,6 +1226,9 @@ function setPhase(p){
   b.style.display = G.titleSeen ? 'none' : '';
   b.textContent = (p === 'lobby') ? 'Сброс участников' : 'Завершить';
   b.title = (p === 'lobby') ? 'Очистить только список участников' : 'Завершить игру досрочно (Esc)';
+  /* досрочное закрытие голосования видно только пока идёт голосование:
+     в results/coin/consequence/finale/lobby/intro кнопка скрыта */
+  $('bEndVote').style.display = (p === 'voting') ? '' : 'none';
 }
 function resetTimerFace(){
   clearInterval(tickH);
@@ -1934,6 +1941,8 @@ $('bIntro').onclick = () => { if(G.phase === 'intro') nextCard(); };
 $('bCon').onclick = () => { advanceCons(); };
 $('fsRange').oninput = e => { G.fscale = parseFloat(e.target.value); applyFscale(); };
 $('bHold').onclick = toggleHold;
+/* двойной клик безопасен: closeVoting сам игнорирует вызов вне фазы voting */
+$('bEndVote').onclick = () => { closeVoting(); };
 
 document.addEventListener('keydown', e=>{
   if(e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А'){
@@ -1942,6 +1951,10 @@ document.addEventListener('keydown', e=>{
   }
   if(e.key === 't' || e.key === 'T' || e.key === 'е' || e.key === 'Е'){ toggleBig(); }
   if(e.key === 'h' || e.key === 'H' || e.key === 'р' || e.key === 'Р'){ toggleHold(); }
+  /* V/М: досрочно закрыть голосование (Enter/пробел заняты интро/последствиями) */
+  if(e.key === 'v' || e.key === 'V' || e.key === 'м' || e.key === 'М'){
+    if(G.phase === 'voting'){ e.preventDefault(); closeVoting(); }
+  }
   if(e.key === ' ' || e.key === 'Enter'){
     if(G.phase === 'intro'){ e.preventDefault(); nextCard(); }
     else if(G.phase === 'consequence'){ e.preventDefault(); advanceCons(); }
