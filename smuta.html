@@ -279,9 +279,12 @@
   .dots i{width:9px;height:9px;border-radius:50%;background:rgba(233,220,192,.18);display:block;transition:all .3s}
   .dots i.on{background:#8fb37a;box-shadow:0 0 10px rgba(143,179,122,.6)}
 
-  /* КАРТОЧКА ПОСЛЕДСТВИЙ (U-09) */
+  /* КАРТОЧКА ПОСЛЕДСТВИЙ (U-09). Без backdrop-filter: blur поверх дробно
+     масштабированной текстуры #stage::before давал муар — вертикальные
+     «пунктирные» полосы в карточках вариантов (баг со скриншотов).
+     Плотный фон .96 сам скрывает подложку не хуже размытия. */
   .conov{position:absolute;inset:0;z-index:18;display:none;align-items:center;justify-content:center;
-         background:rgba(6,5,4,.92);backdrop-filter:blur(5px)}
+         background:rgba(6,5,4,.96)}
   .conov.on{display:flex}
   .concard{width:1180px;max-height:940px;background:linear-gradient(168deg,#efe4c9,#ddcba6);
            border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.4);
@@ -391,8 +394,7 @@
 
   /* ── монета ── */
   .coinov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;
-          align-items:center;justify-content:center;gap:10px;background:rgba(6,5,4,.975);
-          backdrop-filter:blur(6px)}
+          align-items:center;justify-content:center;gap:10px;background:rgba(6,5,4,.985)}
   .coinov.on{display:flex}
   .coinov .ctxt{font-size:22px;letter-spacing:.3em;text-transform:uppercase;color:#a8946f;
                 margin-top:14px;transition:opacity .4s}
