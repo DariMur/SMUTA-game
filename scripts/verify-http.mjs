@@ -4,6 +4,7 @@ const base=process.argv[2]||'http://127.0.0.1:5173';
 const jar=()=>new Map();
 async function req(c,action,data={}){
   const headers={cookie:[...c].map(([k,v])=>k+'='+v).join(';'),origin:base};
+  if(process.env.SMUTA_TEST_SERVICE_TOKEN){assert.equal(new URL(base).origin,'https://smuta-voevoda-game.ovalcapybara6.chatgpt.site');headers['OAI-Sites-Authorization']='Bearer '+process.env.SMUTA_TEST_SERVICE_TOKEN;}
   const path=action==='bootstrap'?'/api/game?bootstrap=1':action==='state'?'/api/game?code='+data.code:'/api/game';
   const options=action==='bootstrap'||action==='state'?{headers}:{method:'POST',headers:{...headers,'content-type':'application/json'},body:JSON.stringify({action,...data})};
   const res=await fetch(base+path,{...options,signal:AbortSignal.timeout(60000)});
@@ -21,7 +22,7 @@ assert.equal((await req(jar(),'join',{code})).status,409);
 assert.equal((await req(players[0],'join',{code})).participants,100);
 let state=await req(owner,'start',{code});assert.equal(state.phase,'reading');
 console.log('PASS: idempotent creation, owner authorization, 100 concurrent joins, capacity, repeated join');
-let stopped=false;const observations=[],acks=[],pollErrors=[];
+let stopped=false,latencyFailure;const observations=[],acks=[],pollErrors=[];
 async function poll(c,projector=false){while(!stopped){try{const s=await req(c,'state',{code});assert.equal(s.status,200);if(projector)observations.push({at:performance.now(),version:s.version});}catch(e){pollErrors.push(String(e));}await delay(1000);}}
 const polling=[...players.map(c=>poll(c)),poll(owner,true)];
 try{
@@ -35,9 +36,9 @@ await req(players[0],'vote',{code,round:0,choice:1,revision:3,scenario:state.sce
 state=await req(players[0],'state',{code});assert.equal(state.mine.choice,1);assert.equal(state.answered,100);
 console.log('PASS: 100 concurrent votes, hidden distribution, stale/invalid rejection, vote replacement; batch='+voteMilliseconds+'ms');
 await delay(2200);
-const latencies=acks.map(ack=>{const seen=observations.find(o=>o.version>=ack.version);assert.ok(seen,'projector must observe each acknowledged version: '+JSON.stringify({ack,observations:observations.slice(-5),pollErrors}));return Math.max(0,seen.at-ack.at);});
+try{const latencies=acks.map(ack=>{const seen=observations.find(o=>o.version>=ack.version);assert.ok(seen,'projector must observe each acknowledged version: '+JSON.stringify({ack,observations:observations.slice(-5),pollErrors}));return Math.max(0,seen.at-ack.at);});
 assert.ok(Math.max(...latencies)<=2000,'projector latency exceeded 2s: '+Math.round(Math.max(...latencies))+'ms');
-console.log('PASS: 100 client polling loops plus projector; max ACK-to-projector read latency='+Math.round(Math.max(...latencies))+'ms');
+console.log('PASS: 100 client polling loops plus projector; max ACK-to-projector read latency='+Math.round(Math.max(...latencies))+'ms');}catch(e){latencyFailure=e;console.log('FAIL: projector latency check (deadline tests will still run)');}
 await delay(Math.max(0,state.deadline-Date.now()-15));
 const racing=await Promise.all(players.map((c,i)=>req(c,'vote',{code,round:0,choice:(i+1)%4,revision:10,scenario:state.scenario})));
 assert.ok(racing.every(s=>s.status===200||s.status===409),'race accepts or rejects atomically');
@@ -48,4 +49,5 @@ assert.equal((await req(players[0],'vote',{code,round:0,choice:0,revision:4,scen
 assert.deepEqual(pollErrors,[]);
 console.log('PASS: 100 writes racing server close, immutable tally, late vote rejection');
 console.log(JSON.stringify({code,players:100,voteMilliseconds,counts:state.history[0].counts}));
+if(latencyFailure)throw latencyFailure;
 }finally{stopped=true;await Promise.all(polling);}

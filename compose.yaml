@@ -1,0 +1,20 @@
+name: smuta-game
+
+services:
+  game:
+    build: .
+    image: smuta-game:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${GAME_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+    volumes:
+      - game-data:/data
+    stop_grace_period: 30s
+
+volumes:
+  game-data:

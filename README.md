@@ -4,6 +4,8 @@
 
 ## Запуск
 
+Для независимого запуска в контейнере: `docker compose up -d --build`, затем `http://localhost:3000`. Игра и локальная база работают в одном контейнере; данные сохраняются в Docker-томе. Полная инструкция: [Docker](docs/DOCKER.md). Доступность с телефона определяется адресом вашего сервера, а не доменом `chatgpt.site`.
+
 Node 22.13+; `npm install`, `npm run dev`. D1 binding `DB` указан в `.openai/hosting.json`; миграция `drizzle/0000_faulty_the_order.sql` должна быть применена до первого запроса (`npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_faulty_the_order.sql` после сборки). Helper `scripts/build-site.mjs` плагина Sites собирает Worker. Hosted-миграции применяет публикация Sites.
 
 `npm test` проверяет движок, публичную проекцию и модель 100 участников. Это не измерение задержек D1 через интернет. `npx tsc --noEmit` проверяет типы.
